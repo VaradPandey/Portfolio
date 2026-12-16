@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "server": "npm --prefix server run backend",
     "backend": "npm --prefix server run backend",
+    "worker": "npm --prefix server run worker",
+    "worker:dev": "npm --prefix server run worker:dev",
     "server:test": "npm --prefix server test",
     "test": "node --test tests/**/*.test.js && npm run server:test"
   },

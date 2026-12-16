@@ -23,6 +23,16 @@ const envSchema = z.object({
     RESEND_FROM_EMAIL: z.string().min(1).default('onboarding@resend.dev'),
     CONTACT_RECIPIENT_EMAIL: z.string().email().default('varad0404@gmail.com'),
     RESEND_WEBHOOK_SECRET: z.string().optional().default(''),
+
+    // Redis & BullMQ Queue Configuration
+    REDIS_URL: z.string().optional().default(''),
+    BULLMQ_PREFIX: z.string().min(1).default('devhut'),
+    WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
+    OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(2000).max(300000).default(20000),
+    ENABLE_EMBEDDED_WORKER: z
+        .enum(['true', 'false'])
+        .default('false')
+        .transform((val) => val === 'true'),
 });
 
 const parsed = envSchema.safeParse(process.env);

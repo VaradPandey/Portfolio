@@ -19,12 +19,23 @@ export async function connectDatabase() {
     await client.connect();
     db = client.db(env.MONGODB_DB_NAME);
 
-    // Ensure collection & lightweight indexes exist inside the 'portfolio' database
+    // Ensure collections & lightweight indexes exist inside the 'portfolio' database
     const emails = db.collection('emails');
+    const outbox = db.collection('email_outbox');
+
     await Promise.all([
         emails.createIndex({ submittedAt: -1 }),
         emails.createIndex({ resendEmailId: 1 }, { sparse: true }),
         emails.createIndex({ status: 1 }),
+        outbox.createIndex({ emailId: 1 }, { unique: true }),
+        outbox.createIndex({ status: 1, lockUntil: 1, createdAt: 1 }),
+        outbox.createIndex(
+            { completedAt: 1 },
+            {
+                expireAfterSeconds: 604800,
+                partialFilterExpression: { status: 'completed' },
+            }
+        ),
     ]);
 
     isConnected = true;
@@ -32,11 +43,42 @@ export async function connectDatabase() {
     return db;
 }
 
+export function getMongoClient() {
+    if (!client || !isConnected) {
+        throw new Error('Database client not connected. Call connectDatabase() first.');
+    }
+    return client;
+}
+
 export function getEmailsCollection() {
     if (!db || !isConnected) {
         throw new Error('Database not connected. Call connectDatabase() first.');
     }
     return db.collection('emails');
+}
+
+export function getOutboxCollection() {
+    if (!db || !isConnected) {
+        throw new Error('Database not connected. Call connectDatabase() first.');
+    }
+    return db.collection('email_outbox');
+}
+
+/**
+ * Runs a multi-document callback inside a MongoDB ACID transaction session.
+ */
+export async function runInTransaction(work) {
+    const mongoClient = getMongoClient();
+    const session = mongoClient.startSession();
+    try {
+        let result;
+        await session.withTransaction(async () => {
+            result = await work(session);
+        });
+        return result;
+    } finally {
+        await session.endSession();
+    }
 }
 
 export async function pingDatabase() {
