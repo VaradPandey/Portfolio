@@ -1,0 +1,53 @@
+import express from 'express';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { corsMiddleware } from './middleware/cors.middleware.js';
+import { globalBurstLimiter, generalApiLimiter } from './middleware/rateLimit.middleware.js';
+import { errorHandler } from './middleware/errorHandler.middleware.js';
+import healthRoutes from './router/health.route.js';
+import apiRoutes from './router/index.route.js';
+import { ApiError } from './utils/ApiError.js';
+
+const app = express();
+
+// Crucial for Render reverse proxy: resolve true client IP from X-Forwarded-For
+app.set('trust proxy', 1);
+
+// Security headers
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+        crossOriginEmbedderPolicy: false,
+    })
+);
+
+// CORS with cookie + JWT credentials support
+app.use(corsMiddleware);
+
+// Parse raw body exclusively for Resend Svix webhook signature verification before JSON parser
+app.use('/api/v1/contact/webhook', express.raw({ type: 'application/json', limit: '256kb' }));
+
+// Standard body & cookie parsing
+app.use(express.json({ limit: '64kb' }));
+app.use(express.urlencoded({ extended: true, limit: '64kb' }));
+app.use(cookieParser());
+
+// Rate limiters (health/ping endpoints are explicitly skipped inside the limiters)
+app.use(globalBurstLimiter);
+app.use('/api', generalApiLimiter);
+
+// Root-level Render health & ping probes (bypass rate limiters)
+app.use('/', healthRoutes);
+
+// Versioned API routes
+app.use('/api/v1', apiRoutes);
+
+// Catch-all 404
+app.use((req, _res, next) => {
+    next(ApiError.notFound(`Cannot ${req.method} ${req.originalUrl}`));
+});
+
+// Centralized error handler
+app.use(errorHandler);
+
+export default app;
