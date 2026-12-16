@@ -1,0 +1,327 @@
+import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { siteConfig } from '../data/siteConfig';
+import { sendContactMessage, fetchContactStatus } from '../api/client';
+import { resolveContactEmail, resolveSocialLinks } from '../utils/socialLinks';
+import { gsap, useGSAP } from '../utils/gsap';
+import { withGlitch } from '../utils/pixelGlitch';
+import '../styles/contact.css';
+
+/**
+ * Contact Section
+ *
+ * "Spawn Point" contact & collaboration section:
+ * - Visitor enters their own email + message content and submits to the Resend email microservice
+ * - Stores submission & delivery logs in MongoDB Atlas (portfolio.emails)
+ * - Uses HTTP-only JWT cookie session to track live Resend delivery status
+ * - Displays configured social links from src/data/siteConfig.js
+ */
+export default function Contact() {
+    const [copied, setCopied] = useState(false);
+    const [formData, setFormData] = useState({
+        senderEmail: '',
+        content: '',
+        hp_field: '',
+    });
+    const [status, setStatus] = useState({
+        loading: false,
+        success: false,
+        error: null,
+        message: '',
+        deliveryState: null,
+    });
+    const contactRef = useRef(null);
+    const statusTimerRef = useRef(null);
+
+    useEffect(() => {
+        return () => {
+            if (statusTimerRef.current) {
+                clearTimeout(statusTimerRef.current);
+            }
+        };
+    }, []);
+
+    const resolvedEmailData = useMemo(() => {
+        return resolveContactEmail(null, siteConfig.socialLinks);
+    }, []);
+
+    const activeEmailAddress = resolvedEmailData?.email || null;
+    const activeEmailUrl = resolvedEmailData?.mailtoUrl || null;
+    const isEmailConfigured = Boolean(activeEmailAddress);
+
+    const handleCopyEmail = () => {
+        if (activeEmailAddress && navigator?.clipboard?.writeText) {
+            navigator.clipboard.writeText(activeEmailAddress);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2500);
+        }
+    };
+
+    const displaySocialLinks = useMemo(() => {
+        return resolveSocialLinks([], siteConfig.socialLinks);
+    }, []);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!formData.senderEmail.trim() || !formData.content.trim()) {
+            setStatus({
+                loading: false,
+                success: false,
+                error: 'Please enter both your email address and message content.',
+                message: '',
+                deliveryState: null,
+            });
+            return;
+        }
+
+        setStatus({
+            loading: true,
+            success: false,
+            error: null,
+            message: 'Transmitting message...',
+            deliveryState: null,
+        });
+
+        try {
+            const res = await sendContactMessage(formData);
+            const submissionId = res?.data?.id;
+            const initialDelivery = res?.data?.status || 'sent';
+
+            setStatus({
+                loading: false,
+                success: true,
+                error: null,
+                message: res.message || 'Message sent! Thank you for reaching out.',
+                deliveryState: initialDelivery,
+            });
+            setFormData({ senderEmail: '', content: '', hp_field: '' });
+
+            // Check live Resend delivery status after 4.5s using the HTTP-only JWT cookie
+            if (submissionId) {
+                if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
+                statusTimerRef.current = setTimeout(async () => {
+                    try {
+                        const statusRes = await fetchContactStatus(submissionId);
+                        const liveStatus = statusRes?.data?.status;
+                        if (liveStatus) {
+                            setStatus((prev) => ({
+                                ...prev,
+                                deliveryState: liveStatus,
+                                message:
+                                    liveStatus === 'delivered'
+                                        ? 'Message delivered via Resend! Thank you for reaching out.'
+                                        : prev.message,
+                            }));
+                        }
+                    } catch {
+                        // Ignore background status polling failure
+                    }
+                }, 4500);
+            }
+        } catch (err) {
+            setStatus({
+                loading: false,
+                success: false,
+                error: err.message || 'Transmission failed. Please try again shortly.',
+                message: '',
+                deliveryState: null,
+            });
+        }
+    };
+
+    useGSAP(() => {
+        if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.contact-card',
+                start: 'top 80%',
+                once: true,
+            },
+            defaults: {
+                ease: 'power2.out',
+                duration: 0.6,
+            },
+        });
+
+        tl.from('.contact-card', {
+            opacity: 0,
+            y: 24,
+            duration: 0.65,
+        })
+        .from('.contact-form-container', {
+            opacity: 0,
+            y: 16,
+            duration: 0.5,
+        }, '-=0.2');
+
+        if (contactRef.current?.querySelector('.contact-email-box')) {
+            tl.from('.contact-email-box', {
+                opacity: 0,
+                y: 12,
+                duration: 0.5,
+            }, '-=0.25');
+        }
+
+        if (contactRef.current?.querySelectorAll('.social-pill').length > 0) {
+            tl.from('.social-pill', {
+                opacity: 0,
+                y: 8,
+                stagger: 0.06,
+                duration: 0.4,
+            }, '-=0.25');
+        }
+    }, { scope: contactRef, dependencies: [isEmailConfigured, displaySocialLinks.length] });
+
+    return (
+        <section id="contact" ref={contactRef} className="contact-section" aria-label="Contact and Connect">
+            <div className="container-narrow">
+                <div className="contact-card">
+                    <div className="section-label">✦ CONTACT · SPAWN POINT</div>
+                    <h2 className="contact-title">Let&apos;s build something memorable.</h2>
+                    <p className="contact-lead">
+                        Have an engineering inquiry, a project proposal, or want to connect regarding development craft? Enter your email and message below.
+                    </p>
+
+                    {/* Interactive Contact Form */}
+                    <div className="contact-form-container">
+                        {status.success && (
+                            <div className="form-feedback form-feedback-success" role="status">
+                                <span>✦</span>
+                                <span>
+                                    {status.message}
+                                    {status.deliveryState ? ` (Status: ${status.deliveryState})` : ''}
+                                </span>
+                            </div>
+                        )}
+                        {status.error && (
+                            <div className="form-feedback form-feedback-error" role="alert">
+                                <span>⚠️</span>
+                                <span>{status.error}</span>
+                            </div>
+                        )}
+
+                        <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                            {/* Honeypot field for bot protection */}
+                            <input
+                                type="text"
+                                name="hp_field"
+                                value={formData.hp_field}
+                                onChange={handleChange}
+                                className="hp-field"
+                                tabIndex="-1"
+                                autoComplete="off"
+                            />
+
+                            <div className="form-group">
+                                <label htmlFor="contact-email" className="form-label">
+                                    Your Email Address *
+                                </label>
+                                <input
+                                    id="contact-email"
+                                    type="email"
+                                    name="senderEmail"
+                                    value={formData.senderEmail}
+                                    onChange={handleChange}
+                                    required
+                                    placeholder="you@domain.com"
+                                    className="form-input"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="contact-content" className="form-label">
+                                    Message Content *
+                                </label>
+                                <textarea
+                                    id="contact-content"
+                                    name="content"
+                                    value={formData.content}
+                                    onChange={handleChange}
+                                    required
+                                    placeholder="Share details regarding your project, timeline, or engineering inquiry..."
+                                    className="form-textarea"
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={status.loading}
+                                onClick={withGlitch()}
+                                className="form-submit-btn"
+                            >
+                                {status.loading ? '✦ Transmitting...' : 'Submit ↗'}
+                            </button>
+                        </form>
+                    </div>
+
+                    {/* Email Reachout Box (only rendered when configured in siteConfig) */}
+                    {isEmailConfigured && (
+                        <div className="contact-email-box">
+                            <div className="email-display">
+                                <span className="email-icon" aria-hidden="true">✉</span>
+                                <span className="email-address">{activeEmailAddress}</span>
+                            </div>
+                            <div className="email-actions">
+                                <button
+                                    type="button"
+                                    className="copy-email-btn"
+                                    onClick={withGlitch(handleCopyEmail)}
+                                    aria-label="Copy email address to clipboard"
+                                >
+                                    {copied ? '✓ Copied!' : 'Copy Email'}
+                                </button>
+                                <a
+                                    href={activeEmailUrl}
+                                    onClick={withGlitch()}
+                                    className="mail-to-btn"
+                                    aria-label={`Send direct email to ${activeEmailAddress}`}
+                                >
+                                    Open Mail ↗
+                                </a>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Social Channels List (configured in src/data/siteConfig.js) */}
+                    {displaySocialLinks.length > 0 && (
+                        <div className="contact-social-channels">
+                            <span className="channels-label">Developer Profiles &amp; Social Channels:</span>
+                            <div className="social-pill-group">
+                                {displaySocialLinks.map((social) => (
+                                    <a
+                                        key={social.name}
+                                        href={social.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={withGlitch()}
+                                        className="social-pill active-pill"
+                                        aria-label={`Visit ${social.name} profile`}
+                                    >
+                                        <span>{social.name}</span>
+                                        <span className="pill-arrow" aria-hidden="true">↗</span>
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Status Footer Note */}
+                    <div className="contact-footer-note">
+                        <span className="note-dot" />
+                        <span className="note-text">
+                            Transmission point routed to <code>varad0404@gmail.com</code> · Replies sent directly to your email
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
