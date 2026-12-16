@@ -10,11 +10,35 @@ import '../styles/contact.css';
  * Contact Section
  *
  * "Spawn Point" contact & collaboration section:
- * - Visitor enters their own email + message content and submits to the Resend email microservice
- * - Stores submission & delivery logs in MongoDB Atlas (portfolio.emails)
- * - Uses HTTP-only JWT cookie session to track live Resend delivery status
+ * - Visitor enters their own email + message content and submits to the async BullMQ/Resend microservice
+ * - Stores submission & outbox records in MongoDB Atlas (portfolio.emails / email_outbox)
+ * - Uses HTTP-only JWT cookie session to track bounded delivery status (queued -> processing -> sent -> delivered)
  * - Displays configured social links from src/data/siteConfig.js
  */
+const TERMINAL_DELIVERY_STATUSES = new Set(['delivered', 'failed', 'bounced', 'complained']);
+const FAILURE_DELIVERY_STATUSES = new Set(['failed', 'bounced', 'complained']);
+const STATUS_POLL_DELAYS_MS = [3500, 6000, 10000];
+
+function getDeliveryStatusCopy(deliveryState, fallbackMessage = 'Your message has been queued for delivery.') {
+    switch (deliveryState) {
+        case 'queued':
+            return 'Your message has been queued for delivery.';
+        case 'processing':
+            return 'Your message is being dispatched via Resend...';
+        case 'sent':
+        case 'delivery_delayed':
+            return 'Message sent via Resend. Awaiting final delivery confirmation...';
+        case 'delivered':
+            return 'Message delivered via Resend! Thank you for reaching out.';
+        case 'failed':
+        case 'bounced':
+        case 'complained':
+            return 'Email delivery failed after background retries. Please reach out to varad0404@gmail.com directly.';
+        default:
+            return fallbackMessage;
+    }
+}
+
 export default function Contact() {
     const [copied, setCopied] = useState(false);
     const [formData, setFormData] = useState({
@@ -31,9 +55,11 @@ export default function Contact() {
     });
     const contactRef = useRef(null);
     const statusTimerRef = useRef(null);
+    const pollRunIdRef = useRef(0);
 
     useEffect(() => {
         return () => {
+            pollRunIdRef.current += 1;
             if (statusTimerRef.current) {
                 clearTimeout(statusTimerRef.current);
             }
@@ -83,45 +109,71 @@ export default function Contact() {
             loading: true,
             success: false,
             error: null,
-            message: 'Transmitting message...',
+            message: 'Queueing message...',
             deliveryState: null,
         });
 
         try {
             const res = await sendContactMessage(formData);
             const submissionId = res?.data?.id;
-            const initialDelivery = res?.data?.status || 'sent';
+            const initialDelivery = res?.data?.status || 'queued';
 
             setStatus({
                 loading: false,
-                success: true,
-                error: null,
-                message: res.message || 'Message sent! Thank you for reaching out.',
+                success: !FAILURE_DELIVERY_STATUSES.has(initialDelivery),
+                error: FAILURE_DELIVERY_STATUSES.has(initialDelivery)
+                    ? getDeliveryStatusCopy(initialDelivery)
+                    : null,
+                message: FAILURE_DELIVERY_STATUSES.has(initialDelivery)
+                    ? ''
+                    : getDeliveryStatusCopy(initialDelivery, res.message),
                 deliveryState: initialDelivery,
             });
             setFormData({ senderEmail: '', content: '', hp_field: '' });
 
-            // Check live Resend delivery status after 4.5s using the HTTP-only JWT cookie
-            if (submissionId) {
+            // Bounded progressive polling until terminal state (delivered / failed / bounced / complained)
+            if (submissionId && !TERMINAL_DELIVERY_STATUSES.has(initialDelivery)) {
+                pollRunIdRef.current += 1;
+                const currentRunId = pollRunIdRef.current;
                 if (statusTimerRef.current) clearTimeout(statusTimerRef.current);
-                statusTimerRef.current = setTimeout(async () => {
-                    try {
-                        const statusRes = await fetchContactStatus(submissionId);
-                        const liveStatus = statusRes?.data?.status;
-                        if (liveStatus) {
-                            setStatus((prev) => ({
-                                ...prev,
-                                deliveryState: liveStatus,
-                                message:
-                                    liveStatus === 'delivered'
-                                        ? 'Message delivered via Resend! Thank you for reaching out.'
-                                        : prev.message,
-                            }));
+
+                const scheduleNextPoll = (attemptIdx) => {
+                    if (attemptIdx >= STATUS_POLL_DELAYS_MS.length) return;
+
+                    statusTimerRef.current = setTimeout(async () => {
+                        if (pollRunIdRef.current !== currentRunId) return;
+
+                        try {
+                            const statusRes = await fetchContactStatus(submissionId);
+                            if (pollRunIdRef.current !== currentRunId) return;
+
+                            const liveStatus = statusRes?.data?.status;
+                            if (liveStatus) {
+                                const isFailure = FAILURE_DELIVERY_STATUSES.has(liveStatus);
+                                setStatus((prev) => ({
+                                    ...prev,
+                                    success: !isFailure,
+                                    error: isFailure ? getDeliveryStatusCopy(liveStatus) : null,
+                                    deliveryState: liveStatus,
+                                    message: isFailure
+                                        ? ''
+                                        : getDeliveryStatusCopy(liveStatus, prev.message),
+                                }));
+
+                                if (TERMINAL_DELIVERY_STATUSES.has(liveStatus)) {
+                                    return;
+                                }
+                            }
+                        } catch {
+                            // Stop unnecessary polling if session/rate check fails; fallback state remains shown
+                            return;
                         }
-                    } catch {
-                        // Ignore background status polling failure
-                    }
-                }, 4500);
+
+                        scheduleNextPoll(attemptIdx + 1);
+                    }, STATUS_POLL_DELAYS_MS[attemptIdx]);
+                };
+
+                scheduleNextPoll(0);
             }
         } catch (err) {
             setStatus({

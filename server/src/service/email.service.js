@@ -17,8 +17,9 @@ export class EmailService {
 
     /**
      * Dispatches a contact email via Resend to the configured portfolio recipient (varad0404@gmail.com).
+     * Passes Resend idempotencyKey when supplied to prevent duplicate sends across retries.
      */
-    async sendContactEmail({ senderEmail, content, submittedAt }) {
+    async sendContactEmail({ senderEmail, content, submittedAt, idempotencyKey = null }) {
         const safeSender = escapeHtml(senderEmail);
         const safeContent = escapeHtml(content).replace(/\r?\n/g, '<br />');
         const timestampIso = (submittedAt instanceof Date ? submittedAt : new Date()).toISOString();
@@ -46,14 +47,22 @@ export class EmailService {
             content,
         ].join('\n');
 
-        const { data, error } = await this.client.emails.send({
+        const payload = {
             from: env.RESEND_FROM_EMAIL,
             to: env.CONTACT_RECIPIENT_EMAIL,
             replyTo: senderEmail,
             subject: `Portfolio Inquiry from ${senderEmail}`,
             html,
             text,
-        });
+        };
+
+        const requestOptions = idempotencyKey
+            ? { idempotencyKey: String(idempotencyKey).slice(0, 256) }
+            : undefined;
+
+        const { data, error } = requestOptions
+            ? await this.client.emails.send(payload, requestOptions)
+            : await this.client.emails.send(payload);
 
         if (error) {
             return {

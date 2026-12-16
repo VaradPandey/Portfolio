@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { z } from 'zod';
-import { contactService } from '../service/contact.service.js';
+import { contactService as defaultContactService } from '../service/contact.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signSessionToken, setJwtCookie } from '../middleware/jwt.middleware.js';
@@ -31,6 +31,10 @@ const idParamSchema = z.object({
  * Delegates all business logic to contactService.
  */
 export class ContactController {
+    constructor(service = defaultContactService) {
+        this.service = service;
+    }
+
     getSession = (req, res) => {
         const existing = req.jwtSession;
         const sessionId = existing?.sessionId || crypto.randomUUID();
@@ -54,7 +58,7 @@ export class ContactController {
             throw ApiError.badRequest('Submission rejected.');
         }
 
-        const result = await contactService.submitContact({
+        const result = await this.service.submitContact({
             senderEmail: parsed.senderEmail,
             content: parsed.content,
         });
@@ -67,9 +71,9 @@ export class ContactController {
         const token = signSessionToken({ sessionId, submissionIds });
         setJwtCookie(res, token);
 
-        res.status(201).json({
+        res.status(202).json({
             success: true,
-            message: 'Your message has been sent! Delivery status is tracked via Resend.',
+            message: 'Your message has been queued for delivery.',
             data: {
                 id: result.id,
                 senderEmail: result.senderEmail,
@@ -89,7 +93,7 @@ export class ContactController {
             throw ApiError.forbidden('You do not have permission to inspect this submission.');
         }
 
-        const updated = await contactService.syncRecordWithResendLog(id);
+        const updated = await this.service.syncRecordWithResendLog(id);
 
         res.status(200).json({
             success: true,
@@ -105,7 +109,7 @@ export class ContactController {
     });
 
     syncLogs = asyncHandler(async (_req, res) => {
-        const summary = await contactService.syncPendingLogs();
+        const summary = await this.service.syncPendingLogs();
         res.status(200).json({
             success: true,
             data: summary,
@@ -124,7 +128,7 @@ export class ContactController {
             throw ApiError.badRequest('Missing Resend webhook signature headers.');
         }
 
-        const result = await contactService.processResendWebhook({ rawBody, headers });
+        const result = await this.service.processResendWebhook({ rawBody, headers });
         res.status(200).json({
             success: true,
             ...result,
