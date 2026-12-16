@@ -1,0 +1,252 @@
+/* DevHut Global Styles & CSS Reset */
+
+/* ─── Modern CSS Reset & Box Sizing ─── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  cursor: url('/assets/wand_cursor_32.png') 12 1, auto;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-body-m);
+  line-height: var(--leading-loose);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: url('/assets/wand_cursor_32.png') 12 1, auto;
+
+  /* Subtle Pixel Grid Background Pattern */
+  --grid-size: 20px;
+  --grid-line-width: 1px;
+  background-image:
+    linear-gradient(var(--color-grid-line) var(--grid-line-width), transparent var(--grid-line-width)),
+    linear-gradient(90deg, var(--color-grid-line) var(--grid-line-width), transparent var(--grid-line-width));
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
+}
+
+/* ─── Accessible Typography & Headings ─── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--text-h1);
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+h4 {
+  font-size: var(--text-h4);
+}
+
+p {
+  margin-bottom: var(--space-4);
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+/* ─── Links & Interactive Elements ─── */
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* ─── Media & Images ─── */
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* ─── Layout & Page Containers ─── */
+.container {
+  width: 100%;
+  max-width: var(--width-content);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.container-narrow {
+  width: 100%;
+  max-width: var(--width-narrow);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.container-wide {
+  width: 100%;
+  max-width: var(--width-wide);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.section-wrapper {
+  padding-top: var(--space-16);
+  padding-bottom: var(--space-16);
+  position: relative;
+}
+
+@media (min-width: 810px) {
+  .section-wrapper {
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-20);
+  }
+}
+
+@media (min-width: 1200px) {
+  .section-wrapper {
+    padding-top: var(--space-24);
+    padding-bottom: var(--space-24);
+  }
+}
+
+/* ─── Section Eyebrow Label Utility ─── */
+.section-label {
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-accent-primary);
+  margin-bottom: var(--space-4);
+  display: inline-block;
+}
+
+/* ─── Card Baseline Utility ─── */
+.card-base {
+  background-color: var(--color-bg-card);
+  border: var(--border-default);
+  border-radius: var(--border-radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── Button Baseline Utilities ─── */
+.btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-button);
+  border-radius: var(--border-radius-sm);
+  padding: 12px 24px;
+  cursor: url('/assets/wand_cursor_32.png') 12 1, pointer;
+  border: none;
+  transition: all var(--transition-fast);
+}
+
+/* ─── Links and Interactive Elements ─── */
+a,
+button,
+[role="button"],
+.nav-link,
+.mobile-menu-toggle,
+.mobile-nav-link,
+.skill-category-tab,
+.contact-submit-btn,
+.footer-back-to-top,
+summary {
+  cursor: url('/assets/wand_cursor_32.png') 12 1, pointer !important;
+}
+
+input[type="text"],
+input[type="email"],
+textarea {
+  cursor: text !important;
+}
+
+.btn-primary {
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-on-accent);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-hover-primary);
+}
+
+.btn-primary:active {
+  background-color: var(--color-active-primary);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-hover-outline-bg);
+  border-color: var(--color-accent-primary);
+}
+
+/* ─── Accessibility: Reduced Motion Foundation ─── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .project-card:hover,
+  .craft-pillar:hover,
+  .skill-card:hover,
+  .experience-item-card:hover,
+  .lab-card:hover,
+  .nav-cta-button:hover,
+  .back-to-top-button:hover,
+  .active-pill:hover,
+  .form-submit-btn:hover {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,181 @@
+/* DevHut — Skills Section Styling */
+
+.skills-section {
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-16);
+    border-top: 1px solid rgba(80, 67, 100, 0.4);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 650px;
+}
+
+@media (min-width: 810px) {
+    .skills-section {
+        padding-top: var(--space-20);
+        padding-bottom: var(--space-20);
+    }
+}
+
+.skills-header {
+    max-width: var(--width-narrow);
+    margin-bottom: var(--space-12);
+}
+
+.skills-title {
+    font-size: var(--text-h1);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-4);
+}
+
+.skills-subtitle {
+    font-size: var(--text-body-m);
+    color: var(--color-text-secondary);
+}
+
+/* Two-column Interactive Layout */
+.skills-interactive-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+    align-items: start;
+}
+
+@media (min-width: 810px) {
+    .skills-interactive-container {
+        grid-template-columns: 240px 1fr;
+        gap: var(--space-10);
+    }
+}
+
+/* Tablist (Left) */
+.skills-tablist {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+}
+
+@media (min-width: 810px) {
+    .skills-tablist {
+        flex-direction: column;
+        overflow-x: visible;
+        gap: var(--space-3);
+    }
+}
+
+.skills-tab-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 12px 16px;
+    background-color: rgba(35, 29, 60, 0.4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-secondary);
+    font-family: var(--font-display);
+    font-size: var(--text-body-m);
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    white-space: nowrap;
+    transition: all var(--transition-fast);
+}
+
+.skills-tab-button:hover {
+    color: var(--color-text-primary);
+    background-color: rgba(73, 67, 96, 0.5);
+    border-color: rgba(247, 235, 201, 0.2);
+}
+
+.skills-tab-button.is-active {
+    background-color: var(--color-bg-card);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+    box-shadow: 0 0 12px rgba(255, 215, 111, 0.1);
+}
+
+.tab-arrow {
+    font-size: 11px;
+    color: inherit;
+}
+
+/* Tab Panel (Right) */
+.skills-panel {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+    margin-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-6);
+}
+
+.panel-category-title {
+    font-size: var(--text-h2);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.panel-category-description {
+    font-size: var(--text-body-m);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-relaxed);
+}
+
+/* Skills Grid inside Panel */
+.skills-card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+}
+
+@media (min-width: 600px) {
+    .skills-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.skill-card {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    padding: var(--space-4) var(--space-5);
+    transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.skill-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 215, 111, 0.3);
+}
+
+.skill-card-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+}
+
+.skill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-accent-green);
+    flex-shrink: 0;
+}
+
+.skill-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    color: var(--color-text-primary);
+}
+
+.skill-note {
+    font-family: var(--font-body);
+    font-size: var(--text-body-s);
+    color: var(--color-text-secondary);
+    margin-bottom: 0;
+}

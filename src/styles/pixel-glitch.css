@@ -1,0 +1,35 @@
+/* ==========================================================================
+   DevHut — Reusable GSAP Pixel-Glitch Click Animation Styles
+   Transient particle bursts and glitch container tokens
+   ========================================================================== */
+
+.pixel-glitch-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99999;
+    overflow: hidden;
+}
+
+.pixel-glitch-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    pointer-events: none;
+    will-change: transform, opacity;
+    box-shadow: 0 0 2px rgba(23, 19, 44, 0.7);
+}
+
+/* Accessibility: disable completely when user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .pixel-glitch-container,
+    .pixel-glitch-particle {
+        display: none !important;
+    }
+}

@@ -1,0 +1,167 @@
+/* DevHut — Spline Scene Container & Fallback Styling */
+
+.spline-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.spline-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    min-height: 340px;
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (min-width: 810px) {
+    .spline-viewport {
+        min-height: 400px;
+    }
+}
+
+.spaceship-canvas-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.spaceship-canvas-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+    outline: none;
+    cursor: grab;
+}
+
+.spaceship-canvas-container canvas:active {
+    cursor: grabbing;
+}
+
+.workshop-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+}
+
+.workshop-glow {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(255, 215, 111, 0.12) 0%, rgba(117, 190, 186, 0.08) 40%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.pixel-sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sparkle {
+    position: absolute;
+    font-family: var(--font-display);
+    color: var(--color-accent-primary);
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.8;
+}
+
+.sparkle-1 { top: 22%; left: 24%; color: var(--color-accent-primary); font-size: 14px; }
+.sparkle-2 { top: 26%; right: 26%; color: var(--color-accent-green); font-size: 18px; }
+.sparkle-3 { bottom: 32%; left: 22%; color: var(--color-accent-pink); font-size: 12px; }
+.sparkle-4 { bottom: 34%; right: 22%; color: var(--color-accent-teal); font-size: 16px; }
+
+.potion-apparatus {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.potion-flask {
+    width: 130px;
+    height: 150px;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+    transition: transform var(--transition-normal);
+}
+
+.potion-flask:hover {
+    transform: translateY(-4px) scale(1.02);
+}
+
+.pedestal-bench {
+    margin-top: -6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.bench-surface {
+    width: 140px;
+    height: 10px;
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+}
+
+.bench-shadow {
+    width: 110px;
+    height: 6px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    margin-top: 4px;
+}
+
+.slot-badge {
+    position: absolute;
+    bottom: var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 14px;
+    background-color: rgba(23, 19, 44, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    z-index: 4;
+    pointer-events: none;
+    user-select: none;
+}
+
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--color-accent-teal);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--color-accent-teal);
+}
+
+.badge-text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+}

@@ -1,0 +1,223 @@
+/* DevHut — Hero Section Styling */
+
+.hero-section {
+    position: relative;
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-16);
+    overflow: hidden;
+}
+
+@media (min-width: 810px) {
+    .hero-section {
+        padding-top: var(--space-16);
+        padding-bottom: var(--space-20);
+    }
+}
+
+@media (min-width: 1200px) {
+    .hero-section {
+        padding-top: var(--space-20);
+        padding-bottom: var(--space-24);
+    }
+}
+
+.hero-layout {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+    align-items: center;
+}
+
+@media (min-width: 1024px) {
+    .hero-layout {
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: var(--space-12);
+    }
+}
+
+.hero-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-label);
+    font-weight: 700;
+    color: var(--color-accent-primary);
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-4);
+}
+
+.eyebrow-symbol {
+    font-size: 14px;
+}
+
+.hero-headline {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: var(--text-display-xl);
+    line-height: var(--leading-tight);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-6);
+    letter-spacing: -0.02em;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.headline-text-stream {
+    position: relative;
+    z-index: 2;
+    display: inline;
+}
+
+.headline-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.headline-char {
+    display: inline-block;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.headline-space {
+    display: inline;
+}
+
+/* Magical Energy Trails Canvas Overlay */
+.headline-energy-canvas {
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: calc(100% + 80px);
+    height: calc(100% + 80px);
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+/* Glowing Golden Typing Cursor Beam */
+.headline-magic-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    background-color: var(--color-accent-primary);
+    border-radius: 2px;
+    box-shadow: 0 0 10px rgba(255, 215, 111, 0.95), 0 0 20px rgba(255, 215, 111, 0.7);
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    user-select: none;
+    transition: opacity 0.2s ease;
+}
+
+.headline-magic-cursor.is-typing {
+    opacity: 1;
+}
+
+.headline-magic-cursor.is-blinking {
+    animation: headlineCursorBlink 0.75s step-start infinite;
+}
+
+@keyframes headlineCursorBlink {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
+}
+
+.text-highlight {
+    color: var(--color-accent-primary);
+    text-shadow: 0 0 24px rgba(255, 215, 111, 0.25);
+}
+
+/* Completion Golden Glow Pulse */
+.hero-headline.glow-pulse .text-highlight {
+    animation: headlineGlowPulse 0.9s ease-out forwards;
+}
+
+@keyframes headlineGlowPulse {
+    0% {
+        text-shadow: 0 0 45px rgba(255, 215, 111, 1), 0 0 16px #ffd76f;
+    }
+    100% {
+        text-shadow: 0 0 24px rgba(255, 215, 111, 0.25);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .headline-char {
+        opacity: 1 !important;
+    }
+
+    .headline-magic-cursor {
+        display: none !important;
+    }
+
+    .headline-energy-canvas {
+        display: none !important;
+    }
+}
+
+.hero-lead {
+    font-family: var(--font-body);
+    font-size: var(--text-body-l);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-loose);
+    max-width: 620px;
+    margin-bottom: var(--space-8);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+}
+
+.hero-meta {
+    display: flex;
+    align-items: center;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 6px 14px;
+    background-color: rgba(35, 29, 60, 0.6);
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+}
+
+.status-ping {
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-accent-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--color-accent-green);
+}
+
+.status-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-accent-green);
+    letter-spacing: 0.02em;
+}
+
+.hero-visual {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
