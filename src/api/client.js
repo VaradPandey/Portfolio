@@ -11,7 +11,7 @@ async function request(endpoint, options = {}) {
     const url = `${API_BASE}${endpoint}`;
     const headers = { ...options.headers };
 
-    if (!headers['Content-Type']) {
+    if (options.body && !headers['Content-Type']) {
         headers['Content-Type'] = 'application/json';
     }
 
@@ -38,6 +38,43 @@ async function request(endpoint, options = {}) {
             err.isNetworkError = true;
         }
         throw err;
+    }
+}
+
+export async function pingEmailService({ signal, timeoutMs = 8000 } = {}) {
+    const controller = new AbortController();
+    let timedOut = false;
+
+    const onParentAbort = () => controller.abort();
+    if (signal) {
+        if (signal.aborted) {
+            controller.abort();
+        } else {
+            signal.addEventListener('abort', onParentAbort, { once: true });
+        }
+    }
+
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, timeoutMs);
+
+    try {
+        const response = await fetch(`${API_BASE}/ping`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller.signal,
+        });
+        if (!response.ok) return false;
+        const data = await response.json().catch(() => null);
+        return Boolean(data && data.success === true && data.status === 'ok');
+    } catch {
+        return timedOut ? false : false;
+    } finally {
+        clearTimeout(timer);
+        if (signal) {
+            signal.removeEventListener('abort', onParentAbort);
+        }
     }
 }
 

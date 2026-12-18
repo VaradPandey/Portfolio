@@ -357,3 +357,156 @@
     position: absolute;
     left: -9999px;
 }
+
+/* ─── Scoped Email Service Wake-Up Screen ─── */
+@property --contact-arc-start {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@property --contact-arc-end {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 140deg;
+}
+
+@property --contact-dash-animation {
+    syntax: "*";
+    inherits: false;
+    initial-value: , contact-spinner-dash 2.6s ease-in-out infinite;
+}
+
+.contact-wakeup-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    min-height: 240px;
+    padding: var(--space-8) var(--space-6);
+    background-color: rgba(23, 19, 44, 0.72);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    text-align: center;
+}
+
+progress.contact-wake-spinner:indeterminate::-webkit-progress-bar {
+    display: none;
+    background: none;
+}
+
+progress.contact-wake-spinner:indeterminate::-webkit-progress-value {
+    display: none;
+    background: none;
+}
+
+progress.contact-wake-spinner:indeterminate::-moz-progress-bar {
+    display: none;
+    background: none;
+}
+
+progress.contact-wake-spinner:indeterminate::slider-fill {
+    display: none;
+    background: none;
+}
+
+progress.contact-wake-spinner:indeterminate {
+    --_from: calc(90deg + var(--contact-arc-start, 0deg));
+    --_to: calc(90deg + var(--contact-arc-end, 158deg));
+    --size: 36px;
+    --thickness: 3px;
+    --spinner-color: var(--color-accent-primary);
+    --track-color: rgba(80, 67, 100, 0.45);
+    --_used-spinner-duration: 1.2s;
+
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    appearance: none;
+    background: conic-gradient(
+            from var(--_from),
+            var(--spinner-color) calc(var(--_to) - var(--_from)),
+            transparent 0
+        )
+        var(--track-color);
+    animation:
+        contact-spinner-rotate var(--_used-spinner-duration) linear infinite
+        var(--contact-dash-animation, );
+}
+
+@supports (background-clip: border-area) {
+    progress.contact-wake-spinner:indeterminate {
+        background-clip: border-area;
+        border: var(--thickness) solid transparent;
+        background-origin: border-box;
+    }
+}
+
+@supports not (background-clip: border-area) {
+    progress.contact-wake-spinner:indeterminate {
+        --clip-boundary: calc(100% - var(--thickness));
+        -webkit-mask-image: radial-gradient(
+            farthest-side,
+            transparent var(--clip-boundary),
+            black var(--clip-boundary)
+        );
+        mask-image: radial-gradient(
+            farthest-side,
+            transparent var(--clip-boundary),
+            black var(--clip-boundary)
+        );
+        border: 0;
+    }
+}
+
+@media (forced-colors: active) {
+    progress.contact-wake-spinner:indeterminate {
+        forced-color-adjust: none;
+        --spinner-color: CanvasText;
+        --track-color: Canvas;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    progress.contact-wake-spinner:indeterminate {
+        --_used-spinner-duration: 6s;
+        --contact-dash-animation: ;
+        --contact-arc-end: 158deg;
+    }
+}
+
+@keyframes contact-spinner-rotate {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@keyframes contact-spinner-dash {
+    from {
+        --contact-arc-start: 0deg;
+        --contact-arc-end: 12deg;
+    }
+    50% {
+        --contact-arc-start: 90deg;
+        --contact-arc-end: 350deg;
+    }
+    to {
+        --contact-arc-start: 360deg;
+        --contact-arc-end: 372deg;
+    }
+}
+
+.contact-wakeup-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-body-s);
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.contact-wakeup-hint {
+    font-size: var(--text-body-xs);
+    color: var(--color-text-secondary);
+    max-width: 340px;
+    margin: 0;
+}

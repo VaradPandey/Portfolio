@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { siteConfig } from '../data/siteConfig';
-import { sendContactMessage, fetchContactStatus } from '../api/client';
+import { pingEmailService, sendContactMessage, fetchContactStatus } from '../api/client';
 import { resolveContactEmail, resolveSocialLinks } from '../utils/socialLinks';
 import { gsap, useGSAP } from '../utils/gsap';
 import { withGlitch } from '../utils/pixelGlitch';
@@ -41,6 +41,8 @@ function getDeliveryStatusCopy(deliveryState, fallbackMessage = 'Your message ha
 
 export default function Contact() {
     const [copied, setCopied] = useState(false);
+    const [serviceReady, setServiceReady] = useState(false);
+    const [takingLong, setTakingLong] = useState(false);
     const [formData, setFormData] = useState({
         senderEmail: '',
         content: '',
@@ -58,7 +60,37 @@ export default function Contact() {
     const pollRunIdRef = useRef(0);
 
     useEffect(() => {
+        const controller = new AbortController();
+        let retryTimer = null;
+        let disposed = false;
+
+        const slowHintTimer = setTimeout(() => {
+            if (!disposed) setTakingLong(true);
+        }, 6000);
+
+        const wakeUpService = async () => {
+            while (!disposed && !controller.signal.aborted) {
+                const ok = await pingEmailService({ signal: controller.signal, timeoutMs: 8000 });
+                if (disposed || controller.signal.aborted) return;
+
+                if (ok) {
+                    setServiceReady(true);
+                    return;
+                }
+
+                await new Promise((resolve) => {
+                    retryTimer = setTimeout(resolve, 2500);
+                });
+            }
+        };
+
+        wakeUpService();
+
         return () => {
+            disposed = true;
+            controller.abort();
+            clearTimeout(slowHintTimer);
+            if (retryTimer) clearTimeout(retryTimer);
             pollRunIdRef.current += 1;
             if (statusTimerRef.current) {
                 clearTimeout(statusTimerRef.current);
@@ -242,76 +274,96 @@ export default function Contact() {
                         Have an engineering inquiry, a project proposal, or want to connect regarding development craft? Enter your email and message below.
                     </p>
 
-                    {/* Interactive Contact Form */}
+                    {/* Interactive Contact Form (scoped wake-up screen while Render service boots) */}
                     <div className="contact-form-container">
-                        {status.success && (
-                            <div className="form-feedback form-feedback-success" role="status">
-                                <span>✦</span>
-                                <span>
-                                    {status.message}
-                                    {status.deliveryState ? ` (Status: ${status.deliveryState})` : ''}
-                                </span>
-                            </div>
-                        )}
-                        {status.error && (
-                            <div className="form-feedback form-feedback-error" role="alert">
-                                <span>⚠️</span>
-                                <span>{status.error}</span>
-                            </div>
-                        )}
-
-                        <form className="contact-form" onSubmit={handleSubmit} noValidate>
-                            {/* Honeypot field for bot protection */}
-                            <input
-                                type="text"
-                                name="hp_field"
-                                value={formData.hp_field}
-                                onChange={handleChange}
-                                className="hp-field"
-                                tabIndex="-1"
-                                autoComplete="off"
-                            />
-
-                            <div className="form-group">
-                                <label htmlFor="contact-email" className="form-label">
-                                    Your Email Address *
-                                </label>
-                                <input
-                                    id="contact-email"
-                                    type="email"
-                                    name="senderEmail"
-                                    value={formData.senderEmail}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="you@domain.com"
-                                    className="form-input"
+                        {!serviceReady ? (
+                            <div className="contact-wakeup-screen">
+                                <progress
+                                    aria-label="Waiting for email service to wake up"
+                                    className="contact-wake-spinner"
                                 />
+                                <p className="contact-wakeup-text">
+                                    Waiting for email service to wake up
+                                </p>
+                                {takingLong && (
+                                    <p className="contact-wakeup-hint">
+                                        Starting backend service — the rest of the site is ready to explore.
+                                    </p>
+                                )}
                             </div>
+                        ) : (
+                            <>
+                                {status.success && (
+                                    <div className="form-feedback form-feedback-success" role="status">
+                                        <span>✦</span>
+                                        <span>
+                                            {status.message}
+                                            {status.deliveryState ? ` (Status: ${status.deliveryState})` : ''}
+                                        </span>
+                                    </div>
+                                )}
+                                {status.error && (
+                                    <div className="form-feedback form-feedback-error" role="alert">
+                                        <span>⚠️</span>
+                                        <span>{status.error}</span>
+                                    </div>
+                                )}
 
-                            <div className="form-group">
-                                <label htmlFor="contact-content" className="form-label">
-                                    Message Content *
-                                </label>
-                                <textarea
-                                    id="contact-content"
-                                    name="content"
-                                    value={formData.content}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="Share details regarding your project, timeline, or engineering inquiry..."
-                                    className="form-textarea"
-                                />
-                            </div>
+                                <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                                    {/* Honeypot field for bot protection */}
+                                    <input
+                                        type="text"
+                                        name="hp_field"
+                                        value={formData.hp_field}
+                                        onChange={handleChange}
+                                        className="hp-field"
+                                        tabIndex="-1"
+                                        autoComplete="off"
+                                    />
 
-                            <button
-                                type="submit"
-                                disabled={status.loading}
-                                onClick={withGlitch()}
-                                className="form-submit-btn"
-                            >
-                                {status.loading ? '✦ Transmitting...' : 'Submit ↗'}
-                            </button>
-                        </form>
+                                    <div className="form-group">
+                                        <label htmlFor="contact-email" className="form-label">
+                                            Your Email Address *
+                                        </label>
+                                        <input
+                                            id="contact-email"
+                                            type="email"
+                                            name="senderEmail"
+                                            value={formData.senderEmail}
+                                            onChange={handleChange}
+                                            autoComplete="email"
+                                            required
+                                            placeholder="you@domain.com"
+                                            className="form-input"
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label htmlFor="contact-content" className="form-label">
+                                            Message Content *
+                                        </label>
+                                        <textarea
+                                            id="contact-content"
+                                            name="content"
+                                            value={formData.content}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="Share details regarding your project, timeline, or engineering inquiry..."
+                                            className="form-textarea"
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={status.loading}
+                                        onClick={withGlitch()}
+                                        className="form-submit-btn"
+                                    >
+                                        {status.loading ? '✦ Transmitting...' : 'Submit ↗'}
+                                    </button>
+                                </form>
+                            </>
+                        )}
                     </div>
 
                     {/* Email Reachout Box (only rendered when configured in siteConfig) */}
