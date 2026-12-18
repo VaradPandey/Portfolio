@@ -1,6 +1,6 @@
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
-import { disconnectRedis, inspectRedisServerInfo } from './config/redis.js';
+import { disconnectRedis, getRedisClient, inspectRedisServerInfo, isRedisConfigured } from './config/redis.js';
 import { closeEmailQueue } from './queue/email.queue.js';
 import { startEmailWorker } from './queue/email.worker.js';
 
@@ -50,10 +50,23 @@ async function bootstrapWorker() {
     try {
         await connectDatabase();
 
-        const redisInfo = await inspectRedisServerInfo();
-        console.log(
-            `[Worker] Connected to Redis (dbSize=${redisInfo.dbSize}, usedMemory=${redisInfo.usedMemoryHuman}, policy=${redisInfo.maxmemoryPolicy})`
-        );
+        if (isRedisConfigured()) {
+            const client = getRedisClient();
+            client.once('ready', () => {
+                inspectRedisServerInfo(client)
+                    .then((redisInfo) => {
+                        console.log(
+                            `[Worker] Connected to Redis (dbSize=${redisInfo.dbSize}, usedMemory=${redisInfo.usedMemoryHuman}, policy=${redisInfo.maxmemoryPolicy})`
+                        );
+                    })
+                    .catch((err) => {
+                        console.warn('[Worker] Redis info check warning:', err?.message || err);
+                    });
+            });
+            client.connect().catch((err) => {
+                console.warn('[Worker] Redis unreachable at startup; will keep reconnecting:', err?.message || err);
+            });
+        }
 
         handle = startEmailWorker();
         console.log(

@@ -1,7 +1,7 @@
 import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
-import { disconnectRedis, pingRedis } from './config/redis.js';
+import { disconnectRedis, getRedisClient, isRedisConfigured } from './config/redis.js';
 import { closeEmailQueue } from './queue/email.queue.js';
 import { startEmailWorker } from './queue/email.worker.js';
 import { globalBurstStore, generalApiStore, contactSubmitStore } from './middleware/rateLimit.middleware.js';
@@ -64,20 +64,7 @@ async function startServer() {
     let embeddedWorker = null;
 
     try {
-        await connectDatabase();
-
-        const redisReady = await pingRedis();
-        if (!redisReady) {
-            console.warn(
-                '[Server] Redis unreachable at startup; incoming requests will queue in MongoDB Outbox until Redis recovers.'
-            );
-        }
-
-        if (env.ENABLE_EMBEDDED_WORKER) {
-            console.log('[Server] ENABLE_EMBEDDED_WORKER=true — starting in-process BullMQ worker');
-            embeddedWorker = startEmailWorker();
-        }
-
+        // Bind HTTP port immediately so /health is never blocked by DB/Redis startup
         const server = app.listen(env.PORT, () => {
             console.log(`[Server] DevHut Email Microservice listening on port ${env.PORT} (${env.NODE_ENV})`);
             console.log(`[Server] Recipient target: ${env.CONTACT_RECIPIENT_EMAIL}`);
@@ -90,6 +77,36 @@ async function startServer() {
 
         process.on('SIGINT', () => shutdown('SIGINT'));
         process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+        // Non-blocking MongoDB initialization
+        connectDatabase().catch((err) => {
+            console.error('[DB] Initial connection failed (requests requiring DB will retry/fail until connected):', err?.message || err);
+        });
+
+        // Non-blocking Redis ready listener & optional embedded worker startup
+        if (isRedisConfigured()) {
+            try {
+                const redisClient = getRedisClient();
+                redisClient.once('ready', () => {
+                    console.log('[Server] Shared Redis connection ready.');
+                });
+                redisClient.connect().catch((err) => {
+                    console.warn(
+                        '[Server] Redis unreachable at startup; incoming requests will queue in MongoDB Outbox until Redis recovers:',
+                        err?.message || err
+                    );
+                });
+
+                if (env.ENABLE_EMBEDDED_WORKER) {
+                    console.log('[Server] ENABLE_EMBEDDED_WORKER=true — starting in-process BullMQ worker');
+                    embeddedWorker = startEmailWorker();
+                }
+            } catch (err) {
+                console.warn('[Server] Redis initialization error (continuing in degraded outbox-only mode):', err?.message || err);
+            }
+        } else {
+            console.warn('[Server] REDIS_URL / REDIS_HOST not configured; running without Redis queue dispatch.');
+        }
 
         return server;
     } catch (err) {

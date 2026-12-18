@@ -1,6 +1,6 @@
 import { Queue } from 'bullmq';
 import { env } from '../config/env.js';
-import { buildRedisOptions } from '../config/redis.js';
+import { attachRedisClientHandlers, buildRedisOptions } from '../config/redis.js';
 
 export const EMAIL_QUEUE_NAME = 'contact-email';
 
@@ -63,8 +63,15 @@ export function getEmailQueue() {
         });
 
         emailQueueInstance.on('error', (err) => {
-            console.error('[BullMQ:Queue] Error:', err.message);
+            console.error('[BullMQ:Queue] Error:', err?.message || err);
         });
+
+        // Guard underlying BullMQ Redis client against unhandled 'error' events during DNS/connect failures
+        Promise.resolve(emailQueueInstance.client)
+            .then((client) => attachRedisClientHandlers(client, 'queue'))
+            .catch((err) => {
+                console.error('[BullMQ:Queue] Client initialization error:', err?.message || err);
+            });
     }
 
     return emailQueueInstance;
@@ -77,6 +84,10 @@ export async function closeEmailQueue() {
     if (emailQueueInstance) {
         const queue = emailQueueInstance;
         emailQueueInstance = null;
-        await queue.close();
+        try {
+            await queue.close();
+        } catch (err) {
+            console.warn('[BullMQ:Queue] Error during close:', err?.message || err);
+        }
     }
 }

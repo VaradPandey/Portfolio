@@ -16,6 +16,11 @@ app.disable('x-powered-by');
 // Crucial for Render reverse proxy: resolve true client IP from X-Forwarded-For
 app.set('trust proxy', 1);
 
+// Lightweight uptime probe before CORS, rate limiting, and API routers (zero DB or Redis calls)
+app.get('/health', (_req, res) => {
+    res.status(200).type('text/plain').send('ok');
+});
+
 // Security headers
 app.use(
     helmet({

@@ -3,6 +3,23 @@ import { z } from 'zod';
 
 dotenv.config();
 
+function cleanEnvString(val) {
+    if (val === undefined || val === null) return '';
+    return String(val)
+        .trim()
+        .replace(/^(['"])(.*)\1$/, '$2')
+        .trim();
+}
+
+const optionalCleanString = z.preprocess((val) => cleanEnvString(val), z.string()).default('');
+const optionalPort = z.preprocess(
+    (val) => {
+        const cleaned = cleanEnvString(val);
+        return cleaned === '' ? undefined : cleaned;
+    },
+    z.coerce.number().int().min(1).max(65535).default(6379)
+);
+
 const envSchema = z.object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PORT: z.coerce.number().int().min(1024).max(65535).default(5000),
@@ -24,8 +41,16 @@ const envSchema = z.object({
     CONTACT_RECIPIENT_EMAIL: z.string().email().default('varad0404@gmail.com'),
     RESEND_WEBHOOK_SECRET: z.string().optional().default(''),
 
-    // Redis & BullMQ Queue Configuration
-    REDIS_URL: z.string().optional().default(''),
+    // Redis & BullMQ Queue Configuration (REDIS_URL preferred; HOST/PORT/PASSWORD fallback supported)
+    REDIS_URL: optionalCleanString,
+    REDIS_HOST: optionalCleanString,
+    REDIS_PORT: optionalPort,
+    REDIS_USERNAME: optionalCleanString,
+    REDIS_PASSWORD: optionalCleanString,
+    REDIS_TLS: z
+        .preprocess((val) => cleanEnvString(val).toLowerCase() || 'false', z.enum(['true', 'false']))
+        .default('false')
+        .transform((val) => val === 'true'),
     BULLMQ_PREFIX: z.string().min(1).default('devhut'),
     WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
     OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(2000).max(300000).default(20000),

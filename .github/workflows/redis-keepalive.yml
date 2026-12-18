@@ -1,0 +1,31 @@
+name: Redis Cloud 5-Day Keep-Alive
+
+on:
+  schedule:
+    # Run every 5 days at 00:00 UTC to prevent Redis Cloud free-tier inactivity deletion
+    - cron: '0 0 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm --prefix server ci --omit=dev
+
+      - name: Ping Redis Cloud directly via ioredis
+        env:
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+        run: node server/scripts/redis-keepalive.mjs
