@@ -208,10 +208,14 @@ export default function Contact() {
                 scheduleNextPoll(0);
             }
         } catch (err) {
+            const detailError =
+                Array.isArray(err.errors) && err.errors.length > 0
+                    ? err.errors.map((e) => e.message).filter(Boolean).join(' • ')
+                    : null;
             setStatus({
                 loading: false,
                 success: false,
-                error: err.message || 'Transmission failed. Please try again shortly.',
+                error: detailError || err.message || 'Transmission failed. Please try again shortly.',
                 message: '',
                 deliveryState: null,
             });
