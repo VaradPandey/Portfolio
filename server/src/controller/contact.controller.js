@@ -5,23 +5,31 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signSessionToken, setJwtCookie } from '../middleware/jwt.middleware.js';
 
+const CONTROL_CHAR_REGEX = /[\r\n\x00-\x1f\x7f]/;
+const NON_PRINTABLE_BODY_CHARS_REGEX = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
+
 const contactSubmitSchema = z.object({
     senderEmail: z
         .string({ required_error: 'Your email address is required' })
         .trim()
-        .email('Please enter a valid email address')
-        .max(254, 'Email address is too long')
+        .refine((val) => !CONTROL_CHAR_REGEX.test(val), 'Invalid characters in email address')
+        .pipe(z.string().email('Please enter a valid email address').max(254, 'Email address is too long'))
         .transform((val) => val.toLowerCase()),
     content: z
         .string({ required_error: 'Message content is required' })
-        .trim()
-        .min(5, 'Message must be at least 5 characters')
-        .max(5000, 'Message cannot exceed 5000 characters'),
+        .transform((val) => val.replace(NON_PRINTABLE_BODY_CHARS_REGEX, '').trim())
+        .pipe(
+            z
+                .string()
+                .min(5, 'Message must be at least 5 characters')
+                .max(5000, 'Message cannot exceed 5000 characters')
+        ),
     hp_field: z.string().optional().default(''),
 });
 
 const idParamSchema = z.object({
-    id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid submission ID format'),
+    id: z.string().regex(OBJECT_ID_REGEX, 'Invalid submission ID format'),
 });
 
 /**
@@ -46,7 +54,6 @@ export class ContactController {
         res.status(200).json({
             success: true,
             sessionId,
-            token,
         });
     };
 
@@ -81,7 +88,6 @@ export class ContactController {
                 status: result.status,
                 deliveredAt: result.deliveredAt,
             },
-            token,
         });
     });
 
@@ -93,7 +99,7 @@ export class ContactController {
             throw ApiError.forbidden('You do not have permission to inspect this submission.');
         }
 
-        const updated = await this.service.syncRecordWithResendLog(id);
+        const updated = await this.service.syncRecordWithResendLog(id, { minIntervalMs: 3000 });
 
         res.status(200).json({
             success: true,
@@ -108,8 +114,18 @@ export class ContactController {
         });
     });
 
-    syncLogs = asyncHandler(async (_req, res) => {
-        const summary = await this.service.syncPendingLogs();
+    syncLogs = asyncHandler(async (req, res) => {
+        const rawIds = Array.isArray(req.jwtSession?.submissionIds) ? req.jwtSession.submissionIds : [];
+        const allowedIds = rawIds.filter((id) => typeof id === 'string' && OBJECT_ID_REGEX.test(id));
+
+        if (allowedIds.length === 0) {
+            return res.status(200).json({
+                success: true,
+                data: { checked: 0, updated: 0 },
+            });
+        }
+
+        const summary = await this.service.syncPendingLogs({ allowedIds, minIntervalMs: 3000 });
         res.status(200).json({
             success: true,
             data: summary,

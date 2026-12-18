@@ -10,6 +10,10 @@ function escapeHtml(input = '') {
         .replace(/'/g, '&#39;');
 }
 
+function stripHeaderControlChars(input = '') {
+    return String(input).replace(/[\r\n\x00-\x1f\x7f]/g, '').trim();
+}
+
 export class EmailService {
     constructor(client = resendClient) {
         this.client = client;
@@ -20,7 +24,8 @@ export class EmailService {
      * Passes Resend idempotencyKey when supplied to prevent duplicate sends across retries.
      */
     async sendContactEmail({ senderEmail, content, submittedAt, idempotencyKey = null }) {
-        const safeSender = escapeHtml(senderEmail);
+        const cleanSenderEmail = stripHeaderControlChars(senderEmail);
+        const safeSender = escapeHtml(cleanSenderEmail);
         const safeContent = escapeHtml(content).replace(/\r?\n/g, '<br />');
         const timestampIso = (submittedAt instanceof Date ? submittedAt : new Date()).toISOString();
 
@@ -41,7 +46,7 @@ export class EmailService {
 
         const text = [
             'New Portfolio Message',
-            `From: ${senderEmail}`,
+            `From: ${cleanSenderEmail}`,
             `Submitted At: ${timestampIso}`,
             '',
             content,
@@ -50,8 +55,8 @@ export class EmailService {
         const payload = {
             from: env.RESEND_FROM_EMAIL,
             to: env.CONTACT_RECIPIENT_EMAIL,
-            replyTo: senderEmail,
-            subject: `Portfolio Inquiry from ${senderEmail}`,
+            replyTo: cleanSenderEmail,
+            subject: `Portfolio Inquiry from ${cleanSenderEmail}`,
             html,
             text,
         };

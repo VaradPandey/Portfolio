@@ -192,13 +192,25 @@ export class EmailRepository {
         return collection.findOne({ _id: new ObjectId(id) });
     }
 
-    async findPendingDeliveryChecks(limit = 25) {
+    async findPendingDeliveryChecks(limit = 25, allowedIds = null) {
+        const query = {
+            resendEmailId: { $ne: null },
+            status: { $in: ['pending', 'sent', 'delivery_delayed'] },
+        };
+
+        if (Array.isArray(allowedIds)) {
+            const objectIds = allowedIds
+                .filter((id) => ObjectId.isValid(id))
+                .map((id) => new ObjectId(id));
+            if (objectIds.length === 0) {
+                return [];
+            }
+            query._id = { $in: objectIds };
+        }
+
         const collection = this.collectionProvider();
         return collection
-            .find({
-                resendEmailId: { $ne: null },
-                status: { $in: ['pending', 'sent', 'delivery_delayed'] },
-            })
+            .find(query)
             .sort({ submittedAt: -1 })
             .limit(limit)
             .toArray();

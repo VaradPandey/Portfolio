@@ -206,7 +206,7 @@ export class ContactService {
     /**
      * Queries Resend logs for a specific submission and updates MongoDB Atlas status + deliveredAt.
      */
-    async syncRecordWithResendLog(recordId) {
+    async syncRecordWithResendLog(recordId, { minIntervalMs = 0 } = {}) {
         const existing = await this.repo.findById(recordId);
         if (!existing) {
             throw ApiError.notFound('Email submission record not found.');
@@ -219,6 +219,13 @@ export class ContactService {
 
         if (!existing.resendEmailId) {
             return existing;
+        }
+
+        if (minIntervalMs > 0 && existing.lastCheckedAt) {
+            const elapsedMs = Date.now() - new Date(existing.lastCheckedAt).getTime();
+            if (elapsedMs < minIntervalMs) {
+                return existing;
+            }
         }
 
         const log = await this.mailer.fetchResendEmailLog(existing.resendEmailId);
@@ -244,21 +251,29 @@ export class ContactService {
     }
 
     /**
-     * Reconciles all pending/sent records in MongoDB Atlas against Resend logs.
+     * Reconciles pending/sent records in MongoDB Atlas against Resend logs.
+     * When allowedIds is provided, scopes strictly to those submissions and avoids global emails.list().
      */
-    async syncPendingLogs() {
-        const pending = await this.repo.findPendingDeliveryChecks(25);
+    async syncPendingLogs({ allowedIds = null, minIntervalMs = 0 } = {}) {
+        const pending = await this.repo.findPendingDeliveryChecks(25, allowedIds);
         if (pending.length === 0) {
             return { checked: 0, updated: 0 };
         }
 
-        const recentLogs = await this.mailer.listResendEmailLogs();
-        const logsById = new Map(recentLogs.map((item) => [item.id, item]));
+        const useGlobalList = !Array.isArray(allowedIds);
+        const logsById = useGlobalList
+            ? new Map((await this.mailer.listResendEmailLogs()).map((item) => [item.id, item]))
+            : new Map();
 
         let updatedCount = 0;
         const now = new Date();
 
         for (const record of pending) {
+            if (minIntervalMs > 0 && record.lastCheckedAt) {
+                const elapsedMs = now.getTime() - new Date(record.lastCheckedAt).getTime();
+                if (elapsedMs < minIntervalMs) continue;
+            }
+
             let log = logsById.get(record.resendEmailId);
             if (!log) {
                 log = await this.mailer.fetchResendEmailLog(record.resendEmailId);

@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 
 export function signSessionToken(payload) {
     return jwt.sign(payload, env.JWT_SECRET, {
+        algorithm: 'HS256',
         expiresIn: env.JWT_EXPIRES_IN,
         issuer: 'devhut-email-service',
     });
@@ -11,6 +12,7 @@ export function signSessionToken(payload) {
 
 export function verifySessionToken(token) {
     return jwt.verify(token, env.JWT_SECRET, {
+        algorithms: ['HS256'],
         issuer: 'devhut-email-service',
     });
 }
