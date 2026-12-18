@@ -79,7 +79,7 @@ export default function SplineSceneWrapper() {
                 {/* Scene Status Badge */}
                 <div className="slot-badge" aria-hidden="true">
                     <span className="badge-dot" />
-                    <span className="badge-text">Wizard Starship 3D • Interactive</span>
+                    <span className="badge-text">It's me hovering around and spawning cool projects</span>
                 </div>
             </div>
         </div>

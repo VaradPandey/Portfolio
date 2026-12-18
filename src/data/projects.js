@@ -1,59 +1,62 @@
 /**
  * DevHut — Projects Data
- * 
- * Sourced according to docs/devhut-content-model.md
- * 
- * These sample entries demonstrate the card layout, technology tags, and structure.
- * Replace with your genuine projects when ready.
+ *
+ * Featured portfolio projects backed by VaradPandey's GitHub repositories.
  */
+import medicReminderImg from '../assets/projects/medicreminder.jpg';
+import codingArenaImg from '../assets/projects/codingarena.jpg';
+import ventiBridgeImg from '../assets/projects/ventibridge.png';
+import chatAppImg from '../assets/projects/chatapp.jpg';
 
 export const projects = [
     {
-        id: 'aurora-state-engine',
-        title: 'Aurora Engine',
-        category: 'Web Application',
-        shortDescription: 'A lightweight canvas animation toolkit and state machine built for responsive browser interactions and real-time visualization.',
-        techStack: ['React', 'JavaScript', 'HTML5 Canvas', 'Vite'],
-        liveUrl: null, // Set to your live demo URL when ready
-        repoUrl: null, // Set to your repository URL when ready
-        featured: true,
-        isSample: true,
+        id: 'medic-reminder',
+        title: 'MedicReminder',
+        shortDescription:
+            'Intelligent MERN health platform that scans prescriptions with OCR to generate medication schedules, dispatches daily Telegram reminder alerts via cron jobs, and offers ML-assisted symptom guidance.',
+        techStack: ['React', 'Node.js', 'Express', 'MongoDB', 'Telegram Bot API', 'Python ML'],
+        thumbnailUrl: medicReminderImg,
         thumbnailPlaceholderType: 'flask',
-    },
-    {
-        id: 'potion-craft-cli',
-        title: 'Potion CLI',
-        category: 'Developer Tool',
-        shortDescription: 'An ergonomic command-line utility for scaffolding component design tokens and synchronizing CSS custom properties across repositories.',
-        techStack: ['Node.js', 'ESM', 'Commander', 'CSS Tokens'],
-        liveUrl: null,
-        repoUrl: null,
+        liveUrl: 'https://medicreminder.vercel.app',
+        repoUrl: 'https://github.com/VaradPandey/MedicReminder',
         featured: true,
-        isSample: true,
-        thumbnailPlaceholderType: 'crystal',
     },
     {
-        id: 'pixel-grid-studio',
-        title: 'Pixel Grid Studio',
-        category: 'Creative Tech',
-        shortDescription: 'An interactive browser-based matrix editor for designing 16x16 pixel sprites and exporting SVG icon sheets.',
-        techStack: ['React', 'CSS Custom Properties', 'Web Storage API'],
-        liveUrl: null,
-        repoUrl: null,
-        featured: false,
-        isSample: true,
+        id: 'coding-arena',
+        title: 'Coding Arena',
+        shortDescription:
+            'Real time 1v1 competitive programming platform with a Monaco Editor workspace, interactive coin toss matchmaking, Redis Pub/Sub Socket.IO scoreboards, BullMQ queueing, and a Dockerized C++ judge.',
+        techStack: ['React', 'Node.js', 'Socket.IO', 'Redis', 'BullMQ', 'PostgreSQL', 'Docker'],
+        thumbnailUrl: codingArenaImg,
         thumbnailPlaceholderType: 'matrix',
+        liveUrl: 'https://coding-arena-psi.vercel.app',
+        repoUrl: 'https://github.com/VaradPandey/Coding-Arena',
+        featured: true,
     },
     {
-        id: 'chronos-data-hub',
-        title: 'Chronos Hub',
-        category: 'Web Application',
-        shortDescription: 'A minimal personal dashboard aggregating commit histories, local weather forecasts, and task checklists with offline caching.',
-        techStack: ['React', 'REST APIs', 'Service Workers'],
+        id: 'venti-bridge',
+        title: 'Venti Bridge',
+        shortDescription:
+            'Hands-free assistive ICU healthcare system (Israel-India Hackathon) integrating MediaPipe blink and nose tracking, CNN emotion detection, ventilator weaning prediction, ESP32 vitals, and Twilio nurse alerts.',
+        techStack: ['React', 'Express', 'MongoDB', 'Python', 'OpenCV', 'MediaPipe', 'Twilio'],
+        thumbnailUrl: ventiBridgeImg,
+        thumbnailFit: 'contain',
+        thumbnailBg: '#e6e6e6',
+        thumbnailPlaceholderType: 'crystal',
         liveUrl: null,
-        repoUrl: null,
-        featured: false,
-        isSample: true,
+        repoUrl: 'https://github.com/VaradPandey/Israel-India-Hackathon',
+        featured: true,
+    },
+    {
+        id: 'chat-app',
+        title: 'ChatApp',
+        shortDescription:
+            'Real-time full-stack messaging application (ChatSphere) built with React, Tailwind CSS, Express, MongoDB, JWT cookie authentication, Cloudinary media uploads, and low latency Socket.IO channels.',
+        techStack: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'MongoDB', 'Socket.IO'],
+        thumbnailUrl: chatAppImg,
         thumbnailPlaceholderType: 'cauldron',
+        liveUrl: 'https://chat-app-five-amber-47.vercel.app/',
+        repoUrl: 'https://github.com/VaradPandey/ChatApp',
+        featured: true,
     },
 ];

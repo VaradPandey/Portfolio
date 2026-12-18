@@ -84,6 +84,11 @@
     display: block;
 }
 
+.card-thumbnail-image--contain {
+    object-fit: contain;
+    padding: var(--space-4);
+}
+
 .card-placeholder-graphic {
     position: relative;
     width: 100%;
@@ -145,38 +150,6 @@
     color: rgba(193, 184, 209, 0.5);
 }
 
-.card-top-badges {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    right: var(--space-3);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 3;
-}
-
-.badge-category {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    background-color: rgba(23, 19, 44, 0.85);
-    backdrop-filter: blur(4px);
-    color: var(--color-accent-teal);
-    padding: 3px 10px;
-    border-radius: 9999px;
-    border: 1px solid rgba(117, 190, 186, 0.3);
-}
-
-.badge-sample {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--color-accent-pink);
-    background-color: rgba(23, 19, 44, 0.85);
-    border: 1px solid rgba(246, 162, 190, 0.3);
-    padding: 2px 8px;
-    border-radius: 4px;
-}
-
 /* Card Body */
 .project-card-body {
     padding: var(--space-6);
@@ -193,6 +166,8 @@
     font-size: var(--text-body-m);
     color: var(--color-text-secondary);
     line-height: var(--leading-relaxed);
+    text-align: justify;
+    hyphens: auto;
     margin-bottom: var(--space-6);
 }
 
@@ -227,21 +202,27 @@
 .card-link-action {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     font-family: var(--font-display);
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: color var(--transition-fast);
+    padding: 8px 14px;
+    border-radius: var(--border-radius-sm);
+    border: 1px solid rgba(80, 67, 100, 0.7);
+    background-color: rgba(23, 19, 44, 0.65);
+    transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .live-link {
-    color: var(--color-accent-primary);
+    color: var(--color-text-on-accent);
+    background-color: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
 }
 
 .live-link:hover {
-    color: var(--color-hover-primary);
-    text-decoration: underline;
+    background-color: var(--color-hover-primary);
+    border-color: var(--color-hover-primary);
 }
 
 .repo-link {
@@ -250,18 +231,8 @@
 
 .repo-link:hover {
     color: var(--color-accent-teal);
-    text-decoration: underline;
-}
-
-.disabled-link {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: rgba(193, 184, 209, 0.4);
-    background-color: rgba(23, 19, 44, 0.4);
-    border: 1px solid rgba(80, 67, 100, 0.4);
-    border-radius: 4px;
-    padding: 4px 8px;
-    cursor: default;
+    border-color: var(--color-accent-teal);
+    background-color: rgba(117, 190, 186, 0.08);
 }
 
 /* Notice */

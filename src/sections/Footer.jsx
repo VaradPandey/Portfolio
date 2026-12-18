@@ -25,7 +25,7 @@ export default function Footer() {
     return (
         <footer className="footer-section" role="contentinfo" aria-label="Site Footer">
             <div className="container-wide">
-                <div className="footer-grid">
+                <div className={`footer-grid${displaySocialLinks.length === 0 ? ' footer-grid--3col' : ''}`}>
                     {/* Column 1: Brand & Craft */}
                     <div className="footer-col brand-col">
                         <div className="footer-logo">

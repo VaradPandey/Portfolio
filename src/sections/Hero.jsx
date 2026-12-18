@@ -4,12 +4,11 @@ import DecryptedText from '../components/react-bits/DecryptedText';
 import MagicalHeadline from '../components/MagicalHeadline';
 import { siteConfig } from '../data/siteConfig';
 import { gsap, useGSAP } from '../utils/gsap';
-import { withGlitch } from '../utils/pixelGlitch';
 import '../styles/hero.css';
 
 export default function Hero() {
     const heroRef = useRef(null);
-    const { role, bio, location, status } = siteConfig.brand;
+    const { role, bio } = siteConfig.brand;
 
     useGSAP(() => {
         // Accessibility check: bypass entrance animations if user prefers reduced motion
@@ -36,20 +35,7 @@ export default function Hero() {
             y: 16,
             duration: 0.5,
         }, '+=1.0')
-        // 3. CTA buttons enter with short stagger
-        .from('.hero-actions .btn-base', {
-            opacity: 0,
-            y: 12,
-            stagger: 0.1,
-            duration: 0.45,
-        }, '-=0.25')
-        // 4. Availability indicator appears
-        .from('.status-indicator', {
-            opacity: 0,
-            y: 10,
-            duration: 0.4,
-        }, '-=0.2')
-        // 5. Potion illustration container fades in and moves upward slightly
+        // 3. 3D spaceship container fades in and moves upward slightly
         .from('.hero-visual', {
             opacity: 0,
             y: 24,
@@ -60,7 +46,7 @@ export default function Hero() {
     return (
         <section id="hero" ref={heroRef} className="hero-section" aria-label="Introduction">
             <div className="container-wide hero-layout">
-                {/* Left / Top: Copy and Actions */}
+                {/* Left / Top: Copy */}
                 <div className="hero-content">
                     <div className="hero-eyebrow">
                         <span className="eyebrow-symbol">✦</span>
@@ -84,28 +70,6 @@ export default function Hero() {
                     <p className="hero-lead">
                         {bio}
                     </p>
-
-                    <div className="hero-actions">
-                        <a href="#projects" onClick={withGlitch()} className="btn-base btn-primary">
-                            <span>Explore Projects</span>
-                            <span aria-hidden="true">↓</span>
-                        </a>
-                        <a href="#about" onClick={withGlitch()} className="btn-base btn-secondary">
-                            <span>About The Craft</span>
-                        </a>
-                    </div>
-
-                    <div className="hero-meta" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                        <div className="status-indicator">
-                            <span className="status-ping" aria-hidden="true" />
-                            <span className="status-text">{status}</span>
-                        </div>
-                        {location && (
-                            <div className="status-indicator" style={{ borderColor: 'rgba(139, 92, 246, 0.3)' }}>
-                                <span className="status-text" style={{ color: 'var(--color-text-secondary, #cbd5e1)' }}>📍 {location}</span>
-                            </div>
-                        )}
-                    </div>
                 </div>
 
                 {/* Right / Bottom: Dedicated 3D Illustration Container */}

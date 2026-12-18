@@ -26,6 +26,10 @@
         grid-template-columns: 1.4fr 0.9fr 0.9fr 0.8fr;
         gap: var(--space-12);
     }
+
+    .footer-grid--3col {
+        grid-template-columns: minmax(280px, 1.4fr) 1fr auto;
+    }
 }
 
 .brand-col {

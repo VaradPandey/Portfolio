@@ -4,25 +4,24 @@ import { withGlitch, triggerPixelGlitch } from '../utils/pixelGlitch';
 
 /**
  * ProjectCard Component
- * 
+ *
  * Reusable card representing a project item:
- * - Thumbnail region (screenshot or workshop placeholder graphic)
- * - Category badge and sample entry badge
+ * - Thumbnail region (screenshot or clean workshop placeholder graphic)
  * - Title, short description, and technology tags
- * - Action links (Live Demo and GitHub source)
+ * - Action links/buttons (Live Demo when deployed + GitHub repository)
  * - Soft ambient spotlight tracking via SpotlightCard
  */
 export default function ProjectCard({ project }) {
     const {
         title,
-        category,
         shortDescription,
         techStack = [],
         thumbnailUrl,
+        thumbnailFit = 'cover',
+        thumbnailBg,
         thumbnailPlaceholderType = 'flask',
         liveUrl,
         repoUrl,
-        isSample,
     } = project;
 
     const hasLiveLink = Boolean(liveUrl && liveUrl !== '#' && liveUrl.trim() !== '');
@@ -39,19 +38,22 @@ export default function ProjectCard({ project }) {
                 spotlightSize={340}
             >
                 {/* Thumbnail Region */}
-                <div className="project-card-thumbnail" aria-hidden="true">
+                <div
+                    className="project-card-thumbnail"
+                    aria-hidden="true"
+                    style={thumbnailUrl && thumbnailBg ? { backgroundColor: thumbnailBg } : undefined}
+                >
                     {thumbnailUrl ? (
                         <img
                             src={thumbnailUrl}
                             alt={`${title} interface preview`}
-                            className="card-thumbnail-image"
+                            className={`card-thumbnail-image${thumbnailFit === 'contain' ? ' card-thumbnail-image--contain' : ''}`}
                             loading="lazy"
                         />
                     ) : (
                         <div className={`card-placeholder-graphic placeholder-${thumbnailPlaceholderType}`}>
                             <div className="card-grid-texture" />
 
-                            {/* Centered Potion-Workshop Pixel Glyphs */}
                             <div className="placeholder-center-symbol">
                                 {thumbnailPlaceholderType === 'flask' && (
                                     <svg viewBox="0 0 40 40" className="placeholder-svg" fill="none">
@@ -85,13 +87,7 @@ export default function ProjectCard({ project }) {
                                         <circle cx="24" cy="13" r="1" fill="#ffd76f" />
                                     </svg>
                                 )}
-                                <span className="placeholder-watermark">Screenshot Slot</span>
-                            </div>
-
-                            {/* Corner Badges */}
-                            <div className="card-top-badges">
-                                <span className="badge-category">{category}</span>
-                                {isSample && <span className="badge-sample">[Sample Entry]</span>}
+                                <span className="placeholder-watermark">Preview Coming Soon</span>
                             </div>
                         </div>
                     )}
@@ -113,51 +109,45 @@ export default function ProjectCard({ project }) {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="project-card-footer">
-                    <div className="project-card-links">
-                        {hasLiveLink ? (
-                            <a
-                                href={liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    triggerPixelGlitch(e.currentTarget, e);
-                                }}
-                                className="card-link-action live-link"
-                                aria-label={`View live demo for ${title}`}
-                            >
-                                <span>Live Demo</span>
-                                <span aria-hidden="true">↗</span>
-                            </a>
-                        ) : (
-                            <span className="card-link-action disabled-link" title="Demo link not configured yet">
-                                <span>Demo Unconfigured</span>
-                            </span>
-                        )}
+                {(hasLiveLink || hasRepoLink) && (
+                    <div className="project-card-footer">
+                        <div className="project-card-links">
+                            {hasLiveLink && (
+                                <a
+                                    href={liveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        triggerPixelGlitch(e.currentTarget, e);
+                                    }}
+                                    className="card-link-action live-link"
+                                    aria-label={`View live deployment for ${title}`}
+                                >
+                                    <span>Live Demo</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            )}
 
-                        {hasRepoLink ? (
-                            <a
-                                href={repoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    triggerPixelGlitch(e.currentTarget, e);
-                                }}
-                                className="card-link-action repo-link"
-                                aria-label={`View repository on GitHub for ${title}`}
-                            >
-                                <span>Source Code</span>
-                                <span aria-hidden="true">↗</span>
-                            </a>
-                        ) : (
-                            <span className="card-link-action disabled-link" title="Repository link not configured yet">
-                                <span>Source Unconfigured</span>
-                            </span>
-                        )}
+                            {hasRepoLink && (
+                                <a
+                                    href={repoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        triggerPixelGlitch(e.currentTarget, e);
+                                    }}
+                                    className="card-link-action repo-link"
+                                    aria-label={`View ${title} repository on GitHub`}
+                                >
+                                    <span>GitHub</span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            )}
+                        </div>
                     </div>
-                </div>
+                )}
             </SpotlightCard>
         </article>
     );

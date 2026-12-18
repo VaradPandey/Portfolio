@@ -176,7 +176,9 @@
     color: var(--color-text-secondary);
     line-height: var(--leading-loose);
     max-width: 620px;
-    margin-bottom: var(--space-8);
+    text-align: justify;
+    hyphens: auto;
+    margin-bottom: 0;
 }
 
 .hero-actions {

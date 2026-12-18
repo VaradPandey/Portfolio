@@ -8,9 +8,9 @@
 export const siteConfig = {
     brand: {
         name: 'DevHut',
-        role: 'Full-Stack Developer & Creative Engineer',
+        role: 'Full-Stack Developer & Exploring Agentic AI',
         tagline: 'Crafting digital experiences with precision & imagination.',
-        bio: 'A personal developer workshop crafting responsive web applications, interactive software, and creative tools. Focused on modern web standards, thoughtful architecture, and delightful user experiences.',
+        bio: 'Varad Pandey Here 👋, a developer who loves turning ideas into things that actually work. I enjoy building things, experimenting with new technologies, and understanding how systems work under the hood. Always interested in Backend Development, System Design, and Scalable Architectures and currently exploring NLP, LLMs, LangChain, and Agentic AI to build intelligent applications',
         status: 'Available for select engineering opportunities',
         location: 'Remote / Worldwide',
     },
@@ -19,7 +19,6 @@ export const siteConfig = {
         enableLabNotes: false,
     },
     navLinks: [
-        { label: 'About', href: '#about' },
         { label: 'Projects', href: '#projects' },
         { label: 'Skills', href: '#skills' },
         { label: 'Lab Notes', href: '#lab', requiresFeature: 'enableLabNotes' },
