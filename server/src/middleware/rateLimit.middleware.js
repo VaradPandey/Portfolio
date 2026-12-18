@@ -163,3 +163,23 @@ export const generalApiLimiter = rateLimit({
         message: 'Rate limit exceeded (60 requests per minute). Please retry shortly.',
     },
 });
+
+// 3. Dedicated Strict Contact Submission Cap: 5 requests / 15 minutes per IP
+export const contactSubmitStore = new BoundedMemoryStore({
+    prefix: 'contact:',
+    cleanupIntervalMs: 60_000,
+    maxEntries: 10_000,
+});
+
+export const contactSubmitLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    store: contactSubmitStore,
+    skip: isHealthCheckRequest,
+    message: {
+        success: false,
+        message: 'Too many contact submissions. Please wait 15 minutes before sending another message.',
+    },
+});

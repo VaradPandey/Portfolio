@@ -4,7 +4,7 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { disconnectRedis, pingRedis } from './config/redis.js';
 import { closeEmailQueue } from './queue/email.queue.js';
 import { startEmailWorker } from './queue/email.worker.js';
-import { globalBurstStore, generalApiStore } from './middleware/rateLimit.middleware.js';
+import { globalBurstStore, generalApiStore, contactSubmitStore } from './middleware/rateLimit.middleware.js';
 
 export function createApiShutdownHandler({
     server,
@@ -15,6 +15,7 @@ export function createApiShutdownHandler({
     shutdownRateLimiters = () => {
         globalBurstStore.shutdown();
         generalApiStore.shutdown();
+        contactSubmitStore.shutdown();
     },
     exit = (code) => process.exit(code),
     timeoutMs = 10_000,

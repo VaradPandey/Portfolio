@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { contactController } from '../controller/contact.controller.js';
 import { attachSessionToken, requireSessionToken } from '../middleware/jwt.middleware.js';
+import { contactSubmitLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = Router();
 
@@ -8,7 +9,7 @@ const router = Router();
 router.get('/session', attachSessionToken, contactController.getSession);
 
 // Send contact email via Resend & store in MongoDB Atlas (portfolio.emails)
-router.post('/', attachSessionToken, contactController.submit);
+router.post('/', contactSubmitLimiter, attachSessionToken, contactController.submit);
 
 // Check live Resend delivery status & deliveredAt for a submission in the user's JWT session
 router.get('/:id/status', requireSessionToken, contactController.getStatus);

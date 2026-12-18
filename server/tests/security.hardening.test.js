@@ -14,6 +14,9 @@ const { ContactController } = await import('../src/controller/contact.controller
 const { ContactService } = await import('../src/service/contact.service.js');
 const { EmailService } = await import('../src/service/email.service.js');
 const { EmailRepository } = await import('../src/repository/email.repository.js');
+const { globalBurstStore, generalApiStore, contactSubmitStore } = await import(
+    '../src/middleware/rateLimit.middleware.js'
+);
 
 function createMockRes() {
     return {
@@ -289,6 +292,46 @@ test('Security Hardening: API & Email Controls', async (t) => {
             });
             assert.equal(webhookRes.status, 400);
         } finally {
+            await new Promise((resolve) => server.close(resolve));
+        }
+    });
+
+    await t.test('POST /api/v1/contact enforces dedicated strict limit (5 req / 15 min) independently of general API routes', async () => {
+        await globalBurstStore.resetAll();
+        await generalApiStore.resetAll();
+        await contactSubmitStore.resetAll();
+
+        const server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        const { port } = server.address();
+        const base = `http://127.0.0.1:${port}`;
+
+        try {
+            const statuses = [];
+            for (let i = 0; i < 6; i++) {
+                // Honeypot triggers fast 400 after contactSubmitLimiter counts the attempt (no DB/Resend required)
+                const res = await fetch(`${base}/api/v1/contact`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        senderEmail: 'spam@example.com',
+                        content: 'Repeated submit check',
+                        hp_field: 'bot',
+                    }),
+                });
+                statuses.push(res.status);
+            }
+
+            assert.deepEqual(statuses.slice(0, 5), [400, 400, 400, 400, 400]);
+            assert.equal(statuses[5], 429);
+
+            // General API endpoint (/session) remains unaffected by contactSubmitLimiter
+            const sessionRes = await fetch(`${base}/api/v1/contact/session`);
+            assert.equal(sessionRes.status, 200);
+        } finally {
+            await globalBurstStore.resetAll();
+            await generalApiStore.resetAll();
+            await contactSubmitStore.resetAll();
             await new Promise((resolve) => server.close(resolve));
         }
     });
