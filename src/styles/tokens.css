@@ -38,22 +38,22 @@
   --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "Space Mono", "Courier New", monospace;
 
-  /* ─── Desktop Type Scale ─── */
-  --text-display-xl: 64px;
-  --text-display-l: 48px;
-  --text-h1: 36px;
-  --text-h2: 28px;
-  --text-h3: 22px;
-  --text-h4: 18px;
-  --text-body-l: 18px;
-  --text-body-m: 16px;
-  --text-body-s: 14px;
-  --text-body-xs: 12px;
-  --text-label: 13px;
-  --text-nav: 14px;
-  --text-logo: 18px;
-  --text-button: 15px;
-  --text-code: 13px;
+  /* ─── Fluid Responsive Type Scale (clamp with <= 2.5x ratio for WCAG zoom) ─── */
+  --text-display-xl: clamp(1.75rem, 1.15rem + 3vw, 4rem);
+  --text-display-l: clamp(1.5rem, 1.05rem + 2.2vw, 3rem);
+  --text-h1: clamp(1.375rem, 1.05rem + 1.4vw, 2.25rem);
+  --text-h2: clamp(1.1875rem, 0.98rem + 0.9vw, 1.75rem);
+  --text-h3: clamp(1.0625rem, 0.94rem + 0.5vw, 1.375rem);
+  --text-h4: clamp(0.9375rem, 0.88rem + 0.28vw, 1.125rem);
+  --text-body-l: clamp(0.9375rem, 0.88rem + 0.3vw, 1.125rem);
+  --text-body-m: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
+  --text-body-s: clamp(0.8125rem, 0.78rem + 0.15vw, 0.875rem);
+  --text-body-xs: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+  --text-label: clamp(0.6875rem, 0.65rem + 0.18vw, 0.8125rem);
+  --text-nav: clamp(0.75rem, 0.72rem + 0.18vw, 0.875rem);
+  --text-logo: clamp(0.95rem, 0.88rem + 0.35vw, 1.125rem);
+  --text-button: clamp(0.8125rem, 0.77rem + 0.22vw, 0.9375rem);
+  --text-code: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
 
   /* ─── Line Heights ─── */
   --leading-tight: 1.1;
@@ -81,7 +81,7 @@
   --width-content: 1080px;
   --width-narrow: 720px;
   --width-wide: 1200px;
-  --gutter: 24px;
+  --gutter: clamp(16px, 3vw, 24px);
 
   /* ─── Borders & Radius ─── */
   --border-default: 1px solid var(--color-border);
@@ -113,25 +113,11 @@
   --z-toast: 500;
 }
 
-/* ─── Responsive Type Adjustments ─── */
-@media (max-width: 1199.98px) {
+/* ─── Responsive Spacing Adjustments ─── */
+@media (max-width: 767.98px) {
   :root {
-    --text-display-xl: 48px;
-    --text-display-l: 40px;
-    --text-h1: 32px;
-    --text-h2: 24px;
-    --text-h3: 20px;
-    --gutter: 20px;
-  }
-}
-
-@media (max-width: 809.98px) {
-  :root {
-    --text-display-xl: 36px;
-    --text-display-l: 32px;
-    --text-h1: 28px;
-    --text-h2: 22px;
-    --text-h3: 18px;
-    --gutter: 16px;
+    --space-12: 36px;
+    --space-16: 44px;
+    --space-20: 56px;
   }
 }

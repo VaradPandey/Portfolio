@@ -2,12 +2,19 @@
 
 .hero-section {
     position: relative;
-    padding-top: var(--space-12);
-    padding-bottom: var(--space-16);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-10);
     overflow: hidden;
 }
 
-@media (min-width: 810px) {
+@media (min-width: 768px) {
+    .hero-section {
+        padding-top: var(--space-12);
+        padding-bottom: var(--space-16);
+    }
+}
+
+@media (min-width: 1024px) {
     .hero-section {
         padding-top: var(--space-16);
         padding-bottom: var(--space-20);
@@ -26,8 +33,14 @@
     z-index: 2;
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-10);
+    gap: var(--space-6);
     align-items: center;
+}
+
+@media (min-width: 768px) {
+    .hero-layout {
+        gap: var(--space-8);
+    }
 }
 
 @media (min-width: 1024px) {
@@ -44,14 +57,22 @@
 
 .hero-eyebrow {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
     font-family: var(--font-display);
     font-size: var(--text-label);
     font-weight: 700;
     color: var(--color-accent-primary);
-    letter-spacing: 0.15em;
-    margin-bottom: var(--space-4);
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-3);
+}
+
+@media (min-width: 768px) {
+    .hero-eyebrow {
+        letter-spacing: 0.15em;
+        margin-bottom: var(--space-4);
+    }
 }
 
 .eyebrow-symbol {
@@ -64,10 +85,17 @@
     font-size: var(--text-display-xl);
     line-height: var(--leading-tight);
     color: var(--color-text-primary);
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-4);
     letter-spacing: -0.02em;
     display: inline-block;
     max-width: 100%;
+    text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+    .hero-headline {
+        margin-bottom: var(--space-6);
+    }
 }
 
 .headline-text-stream {
@@ -174,11 +202,23 @@
     font-family: var(--font-body);
     font-size: var(--text-body-l);
     color: var(--color-text-secondary);
-    line-height: var(--leading-loose);
-    max-width: 620px;
+    line-height: var(--leading-relaxed);
+    max-width: 100%;
     text-align: justify;
     hyphens: auto;
     margin-bottom: 0;
+}
+
+@media (min-width: 600px) {
+    .hero-lead {
+        line-height: var(--leading-loose);
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-lead {
+        max-width: 620px;
+    }
 }
 
 .hero-actions {

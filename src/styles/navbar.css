@@ -51,7 +51,7 @@
     display: none;
 }
 
-@media (min-width: 810px) {
+@media (min-width: 768px) {
     .navbar-desktop-nav {
         display: flex;
         align-items: center;
@@ -95,7 +95,7 @@
 }
 
 .nav-cta-button {
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 6px;
     font-family: var(--font-display);
@@ -103,10 +103,24 @@
     font-weight: 700;
     background-color: var(--color-accent-primary);
     color: var(--color-text-on-accent);
-    padding: 8px 18px;
+    padding: 7px 14px;
     border-radius: 9999px;
     text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all var(--transition-fast);
+}
+
+@media (min-width: 480px) {
+    .nav-cta-button {
+        display: inline-flex;
+    }
+}
+
+@media (min-width: 768px) {
+    .nav-cta-button {
+        padding: 8px 18px;
+    }
 }
 
 .nav-cta-button:hover {
@@ -124,16 +138,16 @@
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 36px;
-    height: 36px;
-    padding: 6px;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-sm);
     cursor: pointer;
 }
 
-@media (min-width: 810px) {
+@media (min-width: 768px) {
     .mobile-menu-toggle {
         display: none;
     }
@@ -146,20 +160,34 @@
     border-radius: 2px;
 }
 
-/* Mobile Overlay Drawer */
-.mobile-drawer-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(10, 8, 20, 0.8);
-    backdrop-filter: blur(8px);
-    z-index: var(--z-modal);
-    display: flex;
-    justify-content: flex-end;
+/* Mobile Top-Layer Navigation Drawer (<dialog>) */
+.mobile-drawer-dialog {
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    width: min(85%, 320px);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    overflow: hidden;
+}
+
+.mobile-drawer-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+.mobile-drawer-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(10, 8, 22, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .mobile-drawer-content {
-    width: 85%;
-    max-width: 320px;
+    width: 100%;
     height: 100%;
     background-color: var(--color-bg-primary);
     border-left: 1px solid var(--color-border);
@@ -167,6 +195,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .mobile-drawer-header {

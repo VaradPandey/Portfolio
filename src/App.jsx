@@ -9,6 +9,7 @@ import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 import { siteConfig } from './data/siteConfig';
 import { useLenis } from './hooks/useLenis';
+import { ScrollTrigger } from './utils/gsap';
 import ScrollWizard from './components/ScrollWizard';
 import CursorSparkleTrail from './components/CursorSparkleTrail';
 import FloatingRunes from './components/FloatingRunes';
@@ -33,8 +34,20 @@ export default function App() {
             if (window.__lenis) {
                 window.__lenis.scrollTo(0, { immediate: true });
             }
+            ScrollTrigger.refresh(true);
         });
-        return () => cancelAnimationFrame(rafId);
+
+        let refreshTimer = null;
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                refreshTimer = setTimeout(() => ScrollTrigger.refresh(true), 100);
+            });
+        }
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            if (refreshTimer) clearTimeout(refreshTimer);
+        };
     }, []);
 
     return (

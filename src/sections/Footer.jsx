@@ -86,18 +86,20 @@ export default function Footer() {
                     {/* Column 4: Top Action & Meta */}
                     <div className="footer-col meta-col">
                         <h4 className="footer-col-title">Return</h4>
-                        <button
-                            type="button"
-                            className="back-to-top-button"
-                            onClick={withGlitch(scrollToTop)}
-                            aria-label="Scroll back to top of page"
-                        >
-                            <span>Back to Top</span>
-                            <span aria-hidden="true">↑</span>
-                        </button>
-                        <div className="footer-status-pill">
-                            <span className="status-dot" aria-hidden="true" />
-                            <span className="status-label">{siteConfig.brand.location}</span>
+                        <div className="footer-return-actions">
+                            <button
+                                type="button"
+                                className="back-to-top-button"
+                                onClick={withGlitch(scrollToTop)}
+                                aria-label="Scroll back to top of page"
+                            >
+                                <span>Back to Top</span>
+                                <span aria-hidden="true">↑</span>
+                            </button>
+                            <div className="footer-status-pill">
+                                <span className="status-dot" aria-hidden="true" />
+                                <span className="status-label">{siteConfig.brand.location}</span>
+                            </div>
                         </div>
                     </div>
                 </div>

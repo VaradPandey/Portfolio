@@ -230,31 +230,34 @@ export default function Contact() {
         const tl = gsap.timeline({
             scrollTrigger: {
                 trigger: '.contact-card',
-                start: 'top 80%',
+                start: 'top 92%',
                 once: true,
             },
             defaults: {
                 ease: 'power2.out',
-                duration: 0.6,
+                duration: 0.55,
             },
         });
 
         tl.from('.contact-card', {
             opacity: 0,
-            y: 24,
-            duration: 0.65,
+            y: 20,
+            duration: 0.6,
+            clearProps: 'opacity,transform',
         })
         .from('.contact-form-container', {
             opacity: 0,
-            y: 16,
-            duration: 0.5,
+            y: 14,
+            duration: 0.45,
+            clearProps: 'opacity,transform',
         }, '-=0.2');
 
         if (contactRef.current?.querySelector('.contact-email-box')) {
             tl.from('.contact-email-box', {
                 opacity: 0,
                 y: 12,
-                duration: 0.5,
+                duration: 0.45,
+                clearProps: 'opacity,transform',
             }, '-=0.25');
         }
 
@@ -263,7 +266,8 @@ export default function Contact() {
                 opacity: 0,
                 y: 8,
                 stagger: 0.06,
-                duration: 0.4,
+                duration: 0.35,
+                clearProps: 'opacity,transform',
             }, '-=0.25');
         }
     }, { scope: contactRef, dependencies: [isEmailConfigured, displaySocialLinks.length] });

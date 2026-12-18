@@ -16,6 +16,13 @@ html {
   cursor: url('/assets/wand_cursor_32.png') 12 1, auto;
 }
 
+/* Lock background scroll while any top-layer modal dialog is open and
+   override Lenis .lenis-stopped (overflow: clip resets scrollY to 0) */
+html:has(dialog:modal),
+html.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: hidden;
+}
+
 body {
   min-height: 100vh;
   background-color: var(--color-bg-primary);
@@ -23,6 +30,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body-m);
   line-height: var(--leading-loose);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   cursor: url('/assets/wand_cursor_32.png') 12 1, auto;
@@ -44,6 +52,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   line-height: var(--leading-snug);
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 h1 {

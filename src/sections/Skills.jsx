@@ -25,37 +25,40 @@ export default function Skills() {
         gsap.from('.skills-header', {
             scrollTrigger: {
                 trigger: '.skills-header',
-                start: 'top 85%',
+                start: 'top 92%',
+                once: true,
+            },
+            opacity: 0,
+            y: 20,
+            duration: 0.55,
+            ease: 'power2.out',
+            clearProps: 'opacity,transform',
+        });
+
+        gsap.from('.skills-tablist', {
+            scrollTrigger: {
+                trigger: '.skills-interactive-container',
+                start: 'top 92%',
+                once: true,
+            },
+            opacity: 0,
+            y: 16,
+            duration: 0.5,
+            ease: 'power2.out',
+            clearProps: 'opacity,transform',
+        });
+
+        gsap.from('.skills-panel', {
+            scrollTrigger: {
+                trigger: '.skills-interactive-container',
+                start: 'top 92%',
                 once: true,
             },
             opacity: 0,
             y: 20,
             duration: 0.6,
             ease: 'power2.out',
-        });
-
-        gsap.from('.skills-tablist', {
-            scrollTrigger: {
-                trigger: '.skills-interactive-container',
-                start: 'top 80%',
-                once: true,
-            },
-            opacity: 0,
-            y: 16,
-            duration: 0.55,
-            ease: 'power2.out',
-        });
-
-        gsap.from('.skills-panel', {
-            scrollTrigger: {
-                trigger: '.skills-interactive-container',
-                start: 'top 80%',
-                once: true,
-            },
-            opacity: 0,
-            y: 24,
-            duration: 0.65,
-            ease: 'power2.out',
+            clearProps: 'opacity,transform',
         });
     }, { scope: skillsRef });
 
