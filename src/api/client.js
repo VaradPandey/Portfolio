@@ -41,7 +41,7 @@ async function request(endpoint, options = {}) {
     }
 }
 
-export async function pingEmailService({ signal, timeoutMs = 8000 } = {}) {
+export async function pingEmailService({ signal, timeoutMs = 65000 } = {}) {
     const controller = new AbortController();
     let timedOut = false;
 

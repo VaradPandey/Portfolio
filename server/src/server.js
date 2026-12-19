@@ -64,8 +64,8 @@ async function startServer() {
     let embeddedWorker = null;
 
     try {
-        // Bind HTTP port immediately so /health is never blocked by DB/Redis startup
-        const server = app.listen(env.PORT, () => {
+        // Bind 0.0.0.0 immediately so Render detects the port right away and /health is never blocked by DB/Redis startup
+        const server = app.listen(env.PORT, '0.0.0.0', () => {
             console.log(`[Server] DevHut Email Microservice listening on port ${env.PORT} (${env.NODE_ENV})`);
             console.log(`[Server] Recipient target: ${env.CONTACT_RECIPIENT_EMAIL}`);
         });

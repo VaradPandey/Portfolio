@@ -70,7 +70,7 @@ export default function Contact() {
 
         const wakeUpService = async () => {
             while (!disposed && !controller.signal.aborted) {
-                const ok = await pingEmailService({ signal: controller.signal, timeoutMs: 8000 });
+                const ok = await pingEmailService({ signal: controller.signal, timeoutMs: 65000 });
                 if (disposed || controller.signal.aborted) return;
 
                 if (ok) {

@@ -26,6 +26,7 @@ export default function DecryptedText({
     const [isDecrypted, setIsDecrypted] = useState(false);
     const containerRef = useRef(null);
     const hasAnimated = useRef(false);
+    const intervalRef = useRef(null);
 
     useEffect(() => {
         // Respect prefers-reduced-motion
@@ -43,6 +44,7 @@ export default function DecryptedText({
             ([entry]) => {
                 if (entry.isIntersecting && !hasAnimated.current) {
                     hasAnimated.current = true;
+                    observer.disconnect();
                     startDecryption();
                 }
             },
@@ -53,14 +55,23 @@ export default function DecryptedText({
             observer.observe(containerRef.current);
         }
 
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current);
+                intervalRef.current = null;
+            }
+        };
     }, [text]);
 
     const startDecryption = () => {
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+        }
         let iteration = 0;
         const totalLength = text.length;
 
-        const interval = setInterval(() => {
+        intervalRef.current = setInterval(() => {
             setDisplayText(() => {
                 return text
                     .split('')
@@ -87,7 +98,8 @@ export default function DecryptedText({
             iteration += 1;
 
             if (iteration >= maxIterations) {
-                clearInterval(interval);
+                clearInterval(intervalRef.current);
+                intervalRef.current = null;
                 setDisplayText(text);
                 setIsDecrypted(true);
             }

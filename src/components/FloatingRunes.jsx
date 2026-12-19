@@ -309,17 +309,29 @@ export default function FloatingRunes() {
             ctx.globalAlpha = 1;
         };
 
+        let lastDrawTime = -Infinity;
+        let lastScrollY = window.scrollY || window.pageYOffset || 0;
+        const IDLE_FRAME_INTERVAL = 1 / 30; // ~30 FPS when stationary; full refresh rate while scrolling
+
         // Re-bake sprites once web fonts finish loading so Pixelify Sans & Space Mono render crisply
         let disposed = false;
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
                 if (disposed) return;
                 buildSprites();
+                lastDrawTime = -Infinity;
                 if (prefersReducedMotion) drawFrame(0);
             });
         }
 
         const tickerFn = (time) => {
+            const currentScrollY = window.scrollY || window.pageYOffset || 0;
+            const isScrolling = Math.abs(currentScrollY - lastScrollY) > 0.25;
+            if (!isScrolling && time - lastDrawTime < IDLE_FRAME_INTERVAL) {
+                return;
+            }
+            lastScrollY = currentScrollY;
+            lastDrawTime = time;
             drawFrame(time);
         };
 

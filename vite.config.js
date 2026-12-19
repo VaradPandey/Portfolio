@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   assetsInclude: ['**/*.glb'],
   build: {
+    // vendor-three (~746 kB raw / ~192 kB gzipped) is an indivisible WebGL core chunk loaded lazily with SpaceshipScene
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
         manualChunks(id) {
