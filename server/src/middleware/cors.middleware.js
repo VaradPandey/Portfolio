@@ -2,9 +2,25 @@ import cors from 'cors';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
-const allowedOrigins = env.FRONTEND_ORIGIN.split(',')
-    .map((origin) => origin.trim())
+const DEFAULT_PRODUCTION_ORIGINS = [
+    'https://varadpandey.in',
+    'https://www.varadpandey.in',
+];
+
+function normalizeOrigin(value) {
+    return String(value || '')
+        .trim()
+        .replace(/\/+$/, '');
+}
+
+const configuredOrigins = env.FRONTEND_ORIGIN.split(',')
+    .map(normalizeOrigin)
     .filter(Boolean);
+
+const allowedOrigins = new Set([
+    ...configuredOrigins,
+    ...DEFAULT_PRODUCTION_ORIGINS,
+]);
 
 export const corsMiddleware = cors({
     origin: (origin, callback) => {
@@ -13,7 +29,7 @@ export const corsMiddleware = cors({
             return callback(null, true);
         }
 
-        if (allowedOrigins.includes(origin)) {
+        if (allowedOrigins.has(normalizeOrigin(origin))) {
             return callback(null, true);
         }
 

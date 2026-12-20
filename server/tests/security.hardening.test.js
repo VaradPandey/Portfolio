@@ -335,4 +335,36 @@ test('Security Hardening: API & Email Controls', async (t) => {
             await new Promise((resolve) => server.close(resolve));
         }
     });
+
+    await t.test('CORS permits varadpandey.in and www.varadpandey.in while rejecting untrusted origins', async () => {
+        await globalBurstStore.resetAll();
+        await generalApiStore.resetAll();
+
+        const server = http.createServer(app);
+        await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+        const { port } = server.address();
+        const base = `http://127.0.0.1:${port}`;
+
+        try {
+            for (const allowed of ['https://varadpandey.in', 'https://www.varadpandey.in']) {
+                const res = await fetch(`${base}/api/v1/ping`, {
+                    headers: { Origin: allowed },
+                });
+                assert.equal(res.status, 200);
+                assert.equal(res.headers.get('access-control-allow-origin'), allowed);
+                assert.equal(res.headers.get('access-control-allow-credentials'), 'true');
+            }
+
+            for (const blocked of ['https://evil.example', 'https://varadpandey.in.evil.com', 'http://varadpandey.in']) {
+                const res = await fetch(`${base}/api/v1/ping`, {
+                    headers: { Origin: blocked },
+                });
+                assert.equal(res.status, 403);
+            }
+        } finally {
+            await globalBurstStore.resetAll();
+            await generalApiStore.resetAll();
+            await new Promise((resolve) => server.close(resolve));
+        }
+    });
 });
